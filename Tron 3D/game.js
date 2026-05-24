@@ -17,6 +17,16 @@ const DIRECTIONS = {
   forward: new THREE.Vector3(0, 0, -1),
   back: new THREE.Vector3(0, 0, 1)
 };
+const BOT_CONFIG = {
+  cols: ARENA_SIZE,
+  rows: ARENA_SIZE
+};
+const BOT_DIRECTIONS = {
+  right: { x: 1, y: 0, opposite: "left" },
+  left: { x: -1, y: 0, opposite: "right" },
+  up: { x: 0, y: -1, opposite: "down" },
+  down: { x: 0, y: 1, opposite: "up" }
+};
 
 const COLORS = {
   p1: {
@@ -683,60 +693,572 @@ function controlFromKey(event) {
   return null;
 }
 
-function chooseBotDirection(bot) {
-  const possible = Object.values(DIRECTIONS).filter((direction) => !isOpposite(bot.direction, direction));
-  const safe = possible.filter((direction) => isSafe(addGrid(bot.position, direction)));
-  if (!safe.length) {
-    return bot.direction;
+function botDirectionNameFromVector(direction) {
+  if (direction.equals(DIRECTIONS.right)) {
+    return "right";
   }
-  if (botDifficulty === "easy" || Math.random() < 0.08) {
-    return safe[Math.floor(Math.random() * safe.length)];
+  if (direction.equals(DIRECTIONS.left)) {
+    return "left";
   }
-  let best = safe[0];
-  let bestScore = -Infinity;
-  safe.forEach((direction) => {
-    const candidate = addGrid(bot.position, direction);
-    const score = openSpaceScore(candidate, direction);
-    if (score > bestScore) {
-      best = direction;
-      bestScore = score;
+  if (direction.equals(DIRECTIONS.forward)) {
+    return "up";
+  }
+  return "down";
+}
+
+function botVectorFromDirectionName(direction) {
+  const map = {
+    right: DIRECTIONS.right,
+    left: DIRECTIONS.left,
+    up: DIRECTIONS.forward,
+    down: DIRECTIONS.back
+  };
+  return map[direction].clone();
+}
+
+function gridToBotPosition(position) {
+  return {
+    x: position.x + HALF,
+    y: position.z + HALF
+  };
+}
+
+function makeBotGrid() {
+  const grid = Array.from({ length: BOT_CONFIG.rows }, () => Array(BOT_CONFIG.cols).fill(0));
+  trailCells.forEach((playerId, key) => {
+    const [gridX, gridZ] = key.split(",").map(Number);
+    const x = gridX + HALF;
+    const y = gridZ + HALF;
+    if (x >= 0 && y >= 0 && x < BOT_CONFIG.cols && y < BOT_CONFIG.rows) {
+      grid[y][x] = playerId === "p2" ? 2 : 1;
     }
   });
-  return best;
+  players.forEach((player) => {
+    const position = gridToBotPosition(player.position);
+    grid[position.y][position.x] = player.id === "p2" ? 2 : 1;
+  });
+  return grid;
 }
 
-function isSafe(position) {
-  return inBounds(position) && !occupied.has(positionKey(position));
+function makeBotPlayer(player) {
+  const position = gridToBotPosition(player.position);
+  return {
+    x: position.x,
+    y: position.y,
+    direction: botDirectionNameFromVector(player.direction)
+  };
 }
 
-function openSpaceScore(start, direction) {
-  const seen = new Set([positionKey(start)]);
-  const queue = [{ position: start, depth: 0 }];
-  let score = 0;
-  while (queue.length && score < 180) {
-    const current = queue.shift();
-    score += 1 + current.depth * 0.03;
-    Object.values(DIRECTIONS).forEach((nextDirection) => {
-      if (isOpposite(direction, nextDirection) && current.depth === 0) {
-        return;
+function makeBotGameState() {
+  return {
+    grid: makeBotGrid(),
+    players: {
+      p1: makeBotPlayer(players[0]),
+      p2: makeBotPlayer(players[1])
+    }
+  };
+}
+
+class TronBotBrain {
+  constructor(game, playerId = "p2", opponentId = "p1") {
+    this.game = game;
+    this.playerId = playerId;
+    this.opponentId = opponentId;
+  }
+
+  getMove(difficulty) {
+    const player = this.game.players[this.playerId];
+    const candidates = this.getSafeMoves(player);
+    if (candidates.length === 0) {
+      return player.direction;
+    }
+    return difficulty === "easy" ? this.chooseEasyMove(candidates) : this.chooseHardMove(candidates);
+  }
+
+  chooseEasyMove(candidates) {
+    const opponent = this.game.players[this.opponentId];
+    const opponentMoves = this.getSafeMoves(opponent);
+    const fallback = {
+      direction: opponent.direction,
+      next: this.previewMove(opponent, opponent.direction)
+    };
+    const sample = opponentMoves.length > 0
+      ? opponentMoves[Math.floor(Math.random() * opponentMoves.length)]
+      : fallback;
+
+    const scored = candidates.map((candidate) => {
+      if (this.isCollisionOnGrid(this.game.grid, sample.next.x, sample.next.y)) {
+        return { direction: candidate.direction, score: 50000 };
       }
-      const next = addGrid(current.position, nextDirection);
-      const key = positionKey(next);
-      if (seen.has(key) || !isSafe(next)) {
-        return;
+      const grid = this.game.grid.map((row) => row.slice());
+      grid[candidate.next.y][candidate.next.x] = 2;
+      grid[sample.next.y][sample.next.x] = 1;
+      return {
+        direction: candidate.direction,
+        score: this.evaluateEasyState(candidate.next, candidate.direction, sample.next, sample.direction, grid)
+      };
+    });
+
+    scored.sort((left, right) => right.score - left.score);
+    if (Math.random() < 0.24) {
+      const pool = scored.slice(0, Math.min(3, scored.length));
+      return pool[Math.floor(Math.random() * pool.length)].direction;
+    }
+    return scored[0].direction;
+  }
+
+  chooseHardMove(candidates) {
+    let bestScore = -Infinity;
+    let bestDirections = [];
+    for (const candidate of candidates) {
+      const score = this.evaluateHardMove(candidate);
+      if (score > bestScore) {
+        bestScore = score;
+        bestDirections = [candidate.direction];
+      } else if (score === bestScore) {
+        bestDirections.push(candidate.direction);
+      }
+    }
+    return bestDirections[Math.floor(Math.random() * bestDirections.length)];
+  }
+
+  evaluateEasyState(botPosition, botDirection, opponentPosition, opponentDirection, grid) {
+    const botSpace = this.floodFillOnGrid(botPosition.x, botPosition.y, grid);
+    const opponentSpace = this.floodFillOnGrid(opponentPosition.x, opponentPosition.y, grid);
+    if (botSpace === 0) {
+      return -100000;
+    }
+    if (opponentSpace === 0) {
+      return 100000;
+    }
+    if (botSpace < 10) {
+      return -50000 + botSpace * 1000;
+    }
+
+    const projectedSafety = this.projectedSafety(botPosition, botDirection, grid, 12);
+    if (projectedSafety < 30) {
+      return -20000 + projectedSafety * 600;
+    }
+    if (botSpace > 60 && projectedSafety < botSpace * 0.35) {
+      return -18000 + projectedSafety * 200;
+    }
+
+    const botCorridorRisk = this.measureCorridorRisk(botPosition, grid);
+    if (botCorridorRisk > 20) {
+      return -15000 + (40 - Math.min(botCorridorRisk, 40)) * 250;
+    }
+
+    const botEscape = this.measureEscapePotential(botPosition, botDirection, grid);
+    const opponentEscape = this.measureEscapePotential(opponentPosition, opponentDirection, grid);
+    const botMobility = this.countSafeTurns(botPosition, botDirection, grid);
+    const opponentMobility = this.countSafeTurns(opponentPosition, opponentDirection, grid);
+    const opponentCorridorRisk = this.measureCorridorRisk(opponentPosition, grid);
+    const pressure = (botSpace - opponentSpace) + (botMobility - opponentMobility) * 18;
+    const distanceToOpponent = Math.abs(botPosition.x - opponentPosition.x) + Math.abs(botPosition.y - opponentPosition.y);
+    const vector = BOT_DIRECTIONS[botDirection];
+    const approach = vector.x * Math.sign(opponentPosition.x - botPosition.x) + vector.y * Math.sign(opponentPosition.y - botPosition.y);
+    const avoidApproach = distanceToOpponent < 10 ? -approach * (10 - distanceToOpponent) * 20 : 0;
+    const consistency = botSpace > 800 ? 150 : botSpace > 300 ? 80 : 35;
+    const serpentine = this.countOwnTrailNeighbors(botPosition, grid) === 2 ? 90 : 0;
+    const emptyCount = this.countEmptyCells(grid);
+    const separated = botSpace + opponentSpace <= emptyCount + 20;
+
+    if (separated) {
+      return botSpace * 2 + projectedSafety * 0.8 + botEscape * 0.5 - botCorridorRisk * 3 + consistency + serpentine * 1.5;
+    }
+
+    const territory = this.computeTerritoryControl(botPosition, opponentPosition, grid);
+    return (
+      territory * 0.95 +
+      (botSpace - opponentSpace) * 1.25 +
+      projectedSafety * 0.4 +
+      (botEscape - opponentEscape) * 41.25 +
+      (botMobility - opponentMobility) * 72 +
+      (opponentCorridorRisk - botCorridorRisk) * 19.25 -
+      botCorridorRisk * 5 +
+      pressure * 0.45 +
+      this.computeCenterControl(botPosition, opponentPosition) * 8 +
+      avoidApproach +
+      consistency +
+      serpentine
+    );
+  }
+
+  evaluateHardMove(botCandidate) {
+    const opponent = this.game.players[this.opponentId];
+    const opponentMoves = this.getSafeMoves(opponent);
+    const fallback = {
+      direction: opponent.direction,
+      next: this.previewMove(opponent, opponent.direction)
+    };
+    const responses = opponentMoves.length > 0 ? opponentMoves : [fallback];
+    let worstCase = Infinity;
+    let aggregate = 0;
+
+    for (const response of responses) {
+      const score = this.scoreHardFutureState(botCandidate, response);
+      aggregate += score;
+      worstCase = Math.min(worstCase, score);
+    }
+
+    return worstCase * 0.9 + (aggregate / responses.length) * 0.1;
+  }
+
+  scoreHardFutureState(botCandidate, opponentCandidate) {
+    const gridAfterBotMove = this.cloneGridWithMoves(botCandidate.next);
+    const botCrash = this.isCollisionOnGrid(this.game.grid, botCandidate.next.x, botCandidate.next.y);
+    const opponentCrash = this.isCollisionOnGrid(gridAfterBotMove, opponentCandidate.next.x, opponentCandidate.next.y);
+    const headOn = botCandidate.next.x === opponentCandidate.next.x && botCandidate.next.y === opponentCandidate.next.y;
+
+    if (headOn) {
+      return -65000;
+    }
+    if (botCrash && opponentCrash) {
+      return -250;
+    }
+    if (botCrash) {
+      return -100000;
+    }
+    if (opponentCrash) {
+      return 100000;
+    }
+
+    const futureGrid = this.cloneGridWithMoves(botCandidate.next, opponentCandidate.next);
+    const territory = this.computeTerritoryControl(botCandidate.next, opponentCandidate.next, futureGrid);
+    const botSpace = this.floodFillOnGrid(botCandidate.next.x, botCandidate.next.y, futureGrid);
+    const opponentSpace = this.floodFillOnGrid(opponentCandidate.next.x, opponentCandidate.next.y, futureGrid);
+    const botMobility = this.countSafeTurns(botCandidate.next, botCandidate.direction, futureGrid);
+    const opponentMobility = this.countSafeTurns(opponentCandidate.next, opponentCandidate.direction, futureGrid);
+    const botEscape = this.measureEscapePotential(botCandidate.next, botCandidate.direction, futureGrid);
+    const opponentEscape = this.measureEscapePotential(opponentCandidate.next, opponentCandidate.direction, futureGrid);
+    const botCorridorRisk = this.measureCorridorRisk(botCandidate.next, futureGrid);
+    const opponentCorridorRisk = this.measureCorridorRisk(opponentCandidate.next, futureGrid);
+    const pressure = (botSpace - opponentSpace) + (botMobility - opponentMobility) * 18;
+    const centerControl = this.computeCenterBias(botCandidate.next) - this.computeCenterBias(opponentCandidate.next);
+
+    return (
+      territory * 0.95 +
+      (botSpace - opponentSpace) * 1.25 +
+      (botMobility - opponentMobility) * 72 +
+      (botEscape - opponentEscape) * 41.25 +
+      (opponentCorridorRisk - botCorridorRisk) * 19.25 +
+      pressure * 0.45 +
+      centerControl * 8
+    );
+  }
+
+  getCandidateDirections(currentDirection) {
+    return Object.keys(BOT_DIRECTIONS).filter((direction) => direction !== BOT_DIRECTIONS[currentDirection].opposite);
+  }
+
+  previewMove(player, direction) {
+    const vector = BOT_DIRECTIONS[direction];
+    return {
+      x: player.x + vector.x,
+      y: player.y + vector.y
+    };
+  }
+
+  getSafeMoves(player, grid = this.game.grid) {
+    const candidates = this.getCandidateDirections(player.direction)
+      .map((direction) => ({
+        direction,
+        next: this.previewMove(player, direction)
+      }))
+      .filter((candidate) => !this.isCollisionOnGrid(grid, candidate.next.x, candidate.next.y));
+    const nonSuicidal = candidates.filter((candidate) => {
+      const freeNeighbors = Object.values(BOT_DIRECTIONS)
+        .map((direction) => ({
+          x: candidate.next.x + direction.x,
+          y: candidate.next.y + direction.y
+        }))
+        .filter((neighbor) => {
+          if (neighbor.x === player.x && neighbor.y === player.y) {
+            return false;
+          }
+          return !this.isCollisionOnGrid(grid, neighbor.x, neighbor.y);
+        }).length;
+      return freeNeighbors > 0;
+    });
+    return nonSuicidal.length > 0 ? nonSuicidal : candidates;
+  }
+
+  cloneGridWithMoves(botNext, opponentNext) {
+    const grid = this.game.grid.map((row) => row.slice());
+    if (this.isInside(botNext.x, botNext.y)) {
+      grid[botNext.y][botNext.x] = 2;
+    }
+    if (opponentNext && this.isInside(opponentNext.x, opponentNext.y)) {
+      grid[opponentNext.y][opponentNext.x] = 1;
+    }
+    return grid;
+  }
+
+  isInside(x, y) {
+    return x >= 0 && y >= 0 && x < BOT_CONFIG.cols && y < BOT_CONFIG.rows;
+  }
+
+  isCollisionOnGrid(grid, x, y) {
+    if (!this.isInside(x, y)) {
+      return true;
+    }
+    return grid[y][x] !== 0;
+  }
+
+  floodFillOnGrid(startX, startY, grid) {
+    if (!this.isInside(startX, startY)) {
+      return 0;
+    }
+    const seen = new Uint8Array(BOT_CONFIG.cols * BOT_CONFIG.rows);
+    const queue = [startY * BOT_CONFIG.cols + startX];
+    let head = 0;
+    let count = 0;
+
+    while (head < queue.length) {
+      const index = queue[head];
+      head += 1;
+      if (seen[index]) {
+        continue;
+      }
+      const x = index % BOT_CONFIG.cols;
+      const y = Math.floor(index / BOT_CONFIG.cols);
+      if ((x !== startX || y !== startY) && this.isCollisionOnGrid(grid, x, y)) {
+        continue;
+      }
+      seen[index] = 1;
+      count += 1;
+      if (x > 0) {
+        queue.push(index - 1);
+      }
+      if (x < BOT_CONFIG.cols - 1) {
+        queue.push(index + 1);
+      }
+      if (y > 0) {
+        queue.push(index - BOT_CONFIG.cols);
+      }
+      if (y < BOT_CONFIG.rows - 1) {
+        queue.push(index + BOT_CONFIG.cols);
+      }
+    }
+    return count;
+  }
+
+  computeTerritoryControl(botStart, opponentStart, grid) {
+    const total = BOT_CONFIG.cols * BOT_CONFIG.rows;
+    const distance = new Int16Array(total).fill(-1);
+    const owner = new Uint8Array(total);
+    const queue = [];
+    const botIndex = botStart.y * BOT_CONFIG.cols + botStart.x;
+    const opponentIndex = opponentStart.y * BOT_CONFIG.cols + opponentStart.x;
+    distance[botIndex] = 0;
+    owner[botIndex] = 1;
+    queue.push(botIndex);
+    distance[opponentIndex] = 0;
+    owner[opponentIndex] = 2;
+    queue.push(opponentIndex);
+
+    let botCount = botIndex === opponentIndex ? 0 : 1;
+    let opponentCount = botIndex === opponentIndex ? 0 : 1;
+    if (botIndex === opponentIndex) {
+      owner[botIndex] = 3;
+    }
+
+    let head = 0;
+    while (head < queue.length) {
+      const index = queue[head];
+      head += 1;
+      const x = index % BOT_CONFIG.cols;
+      const y = Math.floor(index / BOT_CONFIG.cols);
+      const currentOwner = owner[index];
+      if (currentOwner === 3) {
+        continue;
+      }
+
+      for (const direction of Object.values(BOT_DIRECTIONS)) {
+        const nextX = x + direction.x;
+        const nextY = y + direction.y;
+        if (!this.isInside(nextX, nextY) || grid[nextY][nextX] !== 0) {
+          continue;
+        }
+        const nextIndex = nextY * BOT_CONFIG.cols + nextX;
+        if (distance[nextIndex] === -1) {
+          distance[nextIndex] = distance[index] + 1;
+          owner[nextIndex] = currentOwner;
+          if (currentOwner === 1) {
+            botCount += 1;
+          } else {
+            opponentCount += 1;
+          }
+          queue.push(nextIndex);
+        } else if (distance[nextIndex] === distance[index] + 1 && owner[nextIndex] !== currentOwner && owner[nextIndex] !== 3) {
+          if (owner[nextIndex] === 1) {
+            botCount -= 1;
+          } else {
+            opponentCount -= 1;
+          }
+          owner[nextIndex] = 3;
+        }
+      }
+    }
+
+    return botCount - opponentCount;
+  }
+
+  countSafeTurns(position, direction, grid) {
+    return this.getCandidateDirections(direction)
+      .map((candidateDirection) => {
+        const vector = BOT_DIRECTIONS[candidateDirection];
+        return {
+          x: position.x + vector.x,
+          y: position.y + vector.y
+        };
+      })
+      .filter((move) => !this.isCollisionOnGrid(grid, move.x, move.y))
+      .length;
+  }
+
+  measureEscapePotential(position, direction, grid) {
+    const nextMoves = this.getCandidateDirections(direction)
+      .map((candidateDirection) => {
+        const vector = BOT_DIRECTIONS[candidateDirection];
+        return {
+          direction: candidateDirection,
+          next: {
+            x: position.x + vector.x,
+            y: position.y + vector.y
+          }
+        };
+      })
+      .filter((candidate) => !this.isCollisionOnGrid(grid, candidate.next.x, candidate.next.y));
+
+    if (nextMoves.length === 0) {
+      return -10;
+    }
+
+    let bestFutureSpace = 0;
+    let totalFutureSpace = 0;
+    for (const move of nextMoves) {
+      const futureGrid = grid.map((row) => row.slice());
+      futureGrid[move.next.y][move.next.x] = 2;
+      const space = this.floodFillOnGrid(move.next.x, move.next.y, futureGrid);
+      bestFutureSpace = Math.max(bestFutureSpace, space);
+      totalFutureSpace += space;
+    }
+    return nextMoves.length * 3 + bestFutureSpace * 0.08 + (totalFutureSpace / nextMoves.length) * 0.03;
+  }
+
+  measureCorridorRisk(position, grid) {
+    const seen = new Set();
+    const queue = [{ x: position.x, y: position.y, depth: 0 }];
+    let risk = 0;
+
+    while (queue.length > 0) {
+      const current = queue.shift();
+      const key = `${current.x},${current.y}`;
+      if (seen.has(key) || current.depth > 12) {
+        continue;
       }
       seen.add(key);
-      queue.push({ position: next, depth: current.depth + 1 });
-    });
+
+      const exits = Object.values(BOT_DIRECTIONS)
+        .map((direction) => ({
+          x: current.x + direction.x,
+          y: current.y + direction.y
+        }))
+        .filter((next) => !this.isCollisionOnGrid(grid, next.x, next.y))
+        .length;
+      if (exits <= 1) {
+        risk += 4;
+      } else if (exits === 2) {
+        risk += 1;
+      }
+
+      for (const direction of Object.values(BOT_DIRECTIONS)) {
+        const next = {
+          x: current.x + direction.x,
+          y: current.y + direction.y,
+          depth: current.depth + 1
+        };
+        const nextKey = `${next.x},${next.y}`;
+        if (!seen.has(nextKey) && !this.isCollisionOnGrid(grid, next.x, next.y)) {
+          queue.push(next);
+        }
+      }
+    }
+    return risk;
   }
-  const player = players[0];
-  const distanceToPlayer = Math.abs(start.x - player.position.x) + Math.abs(start.z - player.position.z);
-  return score - distanceToPlayer * 0.16;
+
+  projectedSafety(startPosition, startDirection, grid, steps) {
+    let position = startPosition;
+    let direction = startDirection;
+    const projectedGrid = grid.map((row) => row.slice());
+    let minSafety = this.floodFillOnGrid(position.x, position.y, projectedGrid);
+
+    for (let i = 0; i < steps; i += 1) {
+      const moves = this.getSafeMoves({ x: position.x, y: position.y, direction }, projectedGrid);
+      if (moves.length === 0) {
+        return 0;
+      }
+      let bestMove = moves[0];
+      let bestSpace = -1;
+      for (const move of moves) {
+        const space = this.floodFillOnGrid(move.next.x, move.next.y, projectedGrid);
+        if (space > bestSpace) {
+          bestSpace = space;
+          bestMove = move;
+        }
+      }
+      projectedGrid[bestMove.next.y][bestMove.next.x] = 2;
+      minSafety = Math.min(minSafety, bestSpace);
+      position = bestMove.next;
+      direction = bestMove.direction;
+    }
+    return minSafety;
+  }
+
+  countEmptyCells(grid) {
+    let count = 0;
+    for (let y = 0; y < BOT_CONFIG.rows; y += 1) {
+      for (let x = 0; x < BOT_CONFIG.cols; x += 1) {
+        if (grid[y][x] === 0) {
+          count += 1;
+        }
+      }
+    }
+    return count;
+  }
+
+  countOwnTrailNeighbors(position, grid) {
+    return Object.values(BOT_DIRECTIONS)
+      .map((direction) => ({
+        x: position.x + direction.x,
+        y: position.y + direction.y
+      }))
+      .filter((neighbor) => this.isInside(neighbor.x, neighbor.y) && grid[neighbor.y][neighbor.x] === 2)
+      .length;
+  }
+
+  computeCenterBias(position) {
+    const centerX = (BOT_CONFIG.cols - 1) / 2;
+    const centerY = (BOT_CONFIG.rows - 1) / 2;
+    const distance = Math.abs(position.x - centerX) + Math.abs(position.y - centerY);
+    return -(distance / (BOT_CONFIG.cols + BOT_CONFIG.rows));
+  }
+
+  computeCenterControl(botPosition, opponentPosition) {
+    return this.computeCenterBias(botPosition) - this.computeCenterBias(opponentPosition);
+  }
+}
+
+function chooseBotDirection() {
+  const botGameState = makeBotGameState();
+  const botBrain = new TronBotBrain(botGameState);
+  return botVectorFromDirectionName(botBrain.getMove(botDifficulty));
 }
 
 function stepSimulation() {
   if (opponentMode === "bot") {
-    const botDirection = chooseBotDirection(players[1]);
+    const botDirection = chooseBotDirection();
     if (!players[1].pendingDirection.equals(botDirection)) {
       appendLog(`tick ${movementTick + 1}: P2 bot chose ${directionName(botDirection)} from ${formatGrid(players[1].position)}`, "key");
     }
@@ -873,7 +1395,7 @@ function showDifficulty() {
   showPanel(`
     <p class="eyebrow">BOT PROGRAM</p>
     <h1><span>BOT</span> SETUP</h1>
-    <p class="lead">Easy picks any clear lane. Hard estimates open floor space and leaves itself a small error chance.</p>
+    <p class="lead">Easy uses the Easy bot grid strategy. Hard uses the Hard-bot lookahead and territory strategy.</p>
     <div class="button-row">
       <button id="easyButton" class="choice-button" type="button">Easy</button>
       <button id="hardButton" class="choice-button orange-choice" type="button">Hard</button>
