@@ -38,6 +38,8 @@ const p2ScoreEl = document.querySelector("#p2Score");
 const roundStateEl = document.querySelector("#roundState");
 const matchModeEl = document.querySelector("#matchMode");
 const app = document.querySelector("#app");
+const eventLogEl = document.querySelector("#eventLog");
+const clearLogButton = document.querySelector("#clearLogButton");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
@@ -98,11 +100,52 @@ let accumulator = 0;
 let scores = { p1: 0, p2: 0 };
 let opponentMode = "bot";
 let botDifficulty = "hard";
+let logSequence = 0;
+let movementTick = 0;
+const maxLogEntries = 260;
 
 function setPhase(phase) {
   gamePhase = phase;
   app.classList.toggle("playing", phase === "playing");
   app.classList.toggle("ended", phase === "ended");
+}
+
+function directionName(direction) {
+  if (direction.equals(DIRECTIONS.right)) {
+    return "right";
+  }
+  if (direction.equals(DIRECTIONS.left)) {
+    return "left";
+  }
+  if (direction.equals(DIRECTIONS.forward)) {
+    return "forward";
+  }
+  if (direction.equals(DIRECTIONS.back)) {
+    return "back";
+  }
+  return `unknown(${direction.x},${direction.y},${direction.z})`;
+}
+
+function formatGrid(position) {
+  return `(${position.x},${position.z})`;
+}
+
+function appendLog(message, type = "system") {
+  logSequence += 1;
+  const item = document.createElement("li");
+  item.className = `${type}-log`;
+  item.textContent = `${String(logSequence).padStart(4, "0")} ${message}`;
+  eventLogEl.appendChild(item);
+  while (eventLogEl.children.length > maxLogEntries) {
+    eventLogEl.removeChild(eventLogEl.firstElementChild);
+  }
+  eventLogEl.scrollTop = eventLogEl.scrollHeight;
+}
+
+function clearEventLog() {
+  eventLogEl.replaceChildren();
+  logSequence = 0;
+  appendLog("log cleared", "system");
 }
 
 function playSound(name) {
@@ -257,12 +300,14 @@ function resetRound() {
   trailGroup.clear();
   cycleGroup.clear();
   occupied = new Set();
+  movementTick = 0;
   players = [
     makeCycle("p1", COLORS.p1, { x: -9, y: 0, z: 0 }, DIRECTIONS.right),
     makeCycle("p2", COLORS.p2, { x: 9, y: 0, z: 0 }, DIRECTIONS.left)
   ];
   players.forEach((player) => occupied.add(positionKey(player.position)));
   updateCycleMeshes();
+  appendLog(`round reset: P1 ${formatGrid(players[0].position)} -> ${directionName(players[0].direction)}, P2 ${formatGrid(players[1].position)} -> ${directionName(players[1].direction)}`, "system");
 }
 
 function createTrailSegment(player, from, to) {
@@ -309,13 +354,32 @@ function updateCycleVisuals() {
 }
 
 function setDirection(player, direction) {
-  if (!running || !player.alive || isOpposite(player.direction, direction)) {
-    return;
+  if (!running) {
+    return {
+      accepted: false,
+      reason: `game phase is ${gamePhase}`
+    };
+  }
+  if (!player.alive) {
+    return {
+      accepted: false,
+      reason: `${player.id.toUpperCase()} is not alive`
+    };
+  }
+  if (isOpposite(player.direction, direction)) {
+    return {
+      accepted: false,
+      reason: `U-turn rejected from ${directionName(player.direction)} to ${directionName(direction)}`
+    };
   }
   if (!player.pendingDirection.equals(direction)) {
     playSound("turn");
   }
   player.pendingDirection.copy(direction);
+  return {
+    accepted: true,
+    reason: `pending direction set to ${directionName(direction)}`
+  };
 }
 
 function directionFromKey(event) {
@@ -394,9 +458,14 @@ function openSpaceScore(start, direction) {
 
 function stepSimulation() {
   if (opponentMode === "bot") {
-    players[1].pendingDirection.copy(chooseBotDirection(players[1]));
+    const botDirection = chooseBotDirection(players[1]);
+    if (!players[1].pendingDirection.equals(botDirection)) {
+      appendLog(`tick ${movementTick + 1}: P2 bot chose ${directionName(botDirection)} from ${formatGrid(players[1].position)}`, "key");
+    }
+    players[1].pendingDirection.copy(botDirection);
   }
 
+  movementTick += 1;
   const moves = players.map((player) => {
     player.direction.copy(player.pendingDirection);
     return {
@@ -425,6 +494,9 @@ function stepSimulation() {
       player.position = to;
       occupied.add(positionKey(to));
       createTrailSegment(player, from, to);
+      appendLog(`tick ${movementTick}: ${player.id.toUpperCase()} moved ${directionName(player.direction)} ${formatGrid(from)} -> ${formatGrid(to)}`, "move");
+    } else {
+      appendLog(`tick ${movementTick}: ${player.id.toUpperCase()} tried ${directionName(player.direction)} ${formatGrid(from)} -> ${formatGrid(to)} and crashed`, "crash");
     }
   });
 
@@ -492,6 +564,7 @@ function hidePanel() {
 function startSetup() {
   setPhase("setup");
   playSound("menu");
+  appendLog("setup opened from start/restart", "system");
   showPanel(`
     <p class="eyebrow">LINK SETUP</p>
     <h1><span>PLAYER</span> 2</h1>
@@ -562,6 +635,7 @@ function showControls() {
 function showBriefing() {
   playSound("menu");
   matchModeEl.textContent = opponentMode === "bot" ? `BOT ${botDifficulty.toUpperCase()}` : "HUMAN DUEL";
+  appendLog(`mode selected: P2 ${opponentMode}${opponentMode === "bot" ? ` ${botDifficulty}` : ""}`, "system");
   showPanel(`
     <p class="eyebrow">ROUND BRIEFING</p>
     <h1><span>LAST</span> RIDER</h1>
@@ -576,6 +650,7 @@ function showBriefing() {
 function startCountdown() {
   setPhase("countdown");
   resetRound();
+  appendLog("countdown started", "system");
   const sequence = ["3", "2", "1", "GO"];
   let index = 0;
   roundStateEl.textContent = "COUNTDOWN";
@@ -608,6 +683,7 @@ function beginRound() {
     target.lookAt.set(0, 0, 0);
   });
   roundStateEl.textContent = "LIVE";
+  appendLog("round live: movement logging active", "system");
   sounds.engine.currentTime = 0;
   sounds.engine.play().catch(() => {});
 }
@@ -703,25 +779,41 @@ function onResize() {
 
 window.addEventListener("resize", onResize);
 window.addEventListener("keydown", (event) => {
+  const rawKey = event.key === " " ? "Space" : event.key;
+  appendLog(`key pressed: key="${rawKey}" code="${event.code}" repeat=${event.repeat} phase=${gamePhase}`, "key");
+
   if (event.code === "Space") {
     if (gamePhase === "idle" || gamePhase === "ended") {
       event.preventDefault();
+      appendLog(`key action: Space accepted for ${gamePhase === "idle" ? "start" : "restart"}`, "key");
       startSetup();
+    } else {
+      appendLog(`key action: Space ignored during ${gamePhase}`, "reject");
     }
     return;
   }
 
   const mapped = directionFromKey(event);
-  if (!mapped || opponentMode === "bot" && mapped.playerIndex === 1) {
+  if (!mapped) {
+    appendLog(`key action: "${rawKey}" has no movement mapping`, "reject");
+    return;
+  }
+  if (opponentMode === "bot" && mapped.playerIndex === 1) {
+    event.preventDefault();
+    appendLog(`key action: ${rawKey} maps to P2 ${directionName(mapped.direction)} but P2 is bot-controlled`, "reject");
     return;
   }
   event.preventDefault();
-  setDirection(players[mapped.playerIndex], mapped.direction);
+  const player = players[mapped.playerIndex];
+  const result = setDirection(player, mapped.direction);
+  appendLog(`key action: ${player.id.toUpperCase()} ${directionName(mapped.direction)} ${result.accepted ? "accepted" : "rejected"} (${result.reason})`, result.accepted ? "key" : "reject");
 });
 
 startButton.addEventListener("click", startSetup);
+clearLogButton.addEventListener("click", clearEventLog);
 createArena();
 resetRound();
 updateScores();
 updateOverviewCamera();
+appendLog("logger ready: real keydown events and simulation moves will be recorded", "system");
 requestAnimationFrame(animate);
