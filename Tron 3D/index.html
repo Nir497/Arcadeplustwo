@@ -14,8 +14,8 @@
       <canvas id="gameCanvas" aria-label="3D Tron light cycle arena"></canvas>
       <div id="splitDivider" class="split-divider" aria-hidden="true"></div>
       <div id="viewportLabels" class="viewport-labels" aria-hidden="true">
-        <span class="cyan-label">P1 RIDER POV</span>
-        <span class="orange-label">P2 RIDER POV</span>
+        <span id="p1ViewportLabel" class="cyan-label">P1 RIDER POV</span>
+        <span id="p2ViewportLabel" class="orange-label">P2 RIDER POV</span>
       </div>
 
       <div class="hud" aria-live="polite">
@@ -28,7 +28,7 @@
           <strong id="matchMode">GROUND GRID</strong>
         </div>
         <div class="score-panel orange">
-          <span>P2</span>
+          <span id="p2NameLabel">P2</span>
           <strong id="p2Score">0</strong>
         </div>
       </div>

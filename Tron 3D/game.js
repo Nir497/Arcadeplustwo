@@ -37,6 +37,9 @@ const panel = document.querySelector("#panel");
 const startButton = document.querySelector("#startButton");
 const p1ScoreEl = document.querySelector("#p1Score");
 const p2ScoreEl = document.querySelector("#p2Score");
+const p2NameLabel = document.querySelector("#p2NameLabel");
+const p1ViewportLabel = document.querySelector("#p1ViewportLabel");
+const p2ViewportLabel = document.querySelector("#p2ViewportLabel");
 const roundStateEl = document.querySelector("#roundState");
 const matchModeEl = document.querySelector("#matchMode");
 const app = document.querySelector("#app");
@@ -115,6 +118,18 @@ function setPhase(phase) {
   gamePhase = phase;
   app.classList.toggle("playing", phase === "playing");
   app.classList.toggle("ended", phase === "ended");
+}
+
+function opponentLabel() {
+  return opponentMode === "bot" ? "BOT" : "P2";
+}
+
+function updateModeUi() {
+  const isBotMode = opponentMode === "bot";
+  app.classList.toggle("single-view", isBotMode);
+  p2NameLabel.textContent = isBotMode ? "BOT" : "P2";
+  p1ViewportLabel.textContent = isBotMode ? "RIDER POV" : "P1 RIDER POV";
+  p2ViewportLabel.textContent = isBotMode ? "" : "P2 RIDER POV";
 }
 
 function directionName(direction) {
@@ -689,7 +704,7 @@ function endRound(crashed) {
   let className = "result-red";
   if (crashed.size === 1 && crashed.has("p1")) {
     scores.p2 += 1;
-    title = "PLAYER 2 WINS";
+    title = opponentMode === "bot" ? "BOT WINS" : "PLAYER 2 WINS";
     className = "result-orange";
     setTimeout(() => playSound("win"), 180);
   } else if (crashed.size === 1 && crashed.has("p2")) {
@@ -729,12 +744,13 @@ function hidePanel() {
 
 function startSetup() {
   setPhase("setup");
+  updateModeUi();
   playSound("menu");
   appendLog("setup opened from start/restart", "system");
   showPanel(`
     <p class="eyebrow">LINK SETUP</p>
-    <h1><span>PLAYER</span> 2</h1>
-    <p class="lead">Choose a second rider. Human uses keyboard controls; bot reads the ground grid and turns before impact.</p>
+    <h1><span>CHOOSE</span> MODE</h1>
+    <p class="lead">Choose a human opponent or a bot. The bot reads the ground grid and turns before impact.</p>
     <div class="button-row">
       <button id="humanButton" class="choice-button" type="button">Human</button>
       <button id="botButton" class="choice-button orange-choice" type="button">Bot</button>
@@ -743,10 +759,12 @@ function startSetup() {
   `);
   document.querySelector("#humanButton").addEventListener("click", () => {
     opponentMode = "human";
+    updateModeUi();
     showControls();
   });
   document.querySelector("#botButton").addEventListener("click", () => {
     opponentMode = "bot";
+    updateModeUi();
     showDifficulty();
   });
 }
@@ -755,7 +773,7 @@ function showDifficulty() {
   playSound("menu");
   showPanel(`
     <p class="eyebrow">BOT PROGRAM</p>
-    <h1><span>AI</span> LEVEL</h1>
+    <h1><span>BOT</span> SETUP</h1>
     <p class="lead">Easy picks any clear lane. Hard estimates open floor space and leaves itself a small error chance.</p>
     <div class="button-row">
       <button id="easyButton" class="choice-button" type="button">Easy</button>
@@ -777,16 +795,42 @@ function showControls() {
   const p2Text = opponentMode === "human"
     ? "Up continues forward. Left and Right turn relative to the rider. Down is blocked."
     : "Bot steers on the same ground automatically at each tick.";
+  const p2Visual = opponentMode === "human"
+    ? `
+      <div class="control-image orange-keys" role="img" aria-label="Player 2 arrow key controls">
+        <span></span>
+        <kbd>UP</kbd>
+        <span></span>
+        <kbd>LEFT</kbd>
+        <kbd>DOWN</kbd>
+        <kbd>RIGHT</kbd>
+      </div>
+    `
+    : `
+      <div class="control-image bot-image" role="img" aria-label="Bot grid scanner">
+        <span class="scanner-line"></span>
+        <span class="scanner-node"></span>
+      </div>
+    `;
   showPanel(`
     <p class="eyebrow">CONTROL MAP</p>
     <h1><span>GROUND</span> GRID</h1>
     <div class="control-grid">
       <div class="control-card">
         <strong>Player 1</strong>
+        <div class="control-image cyan-keys" role="img" aria-label="Player 1 WASD controls">
+          <span></span>
+          <kbd>W</kbd>
+          <span></span>
+          <kbd>A</kbd>
+          <kbd>S</kbd>
+          <kbd>D</kbd>
+        </div>
         <span>W continues forward. A and D turn relative to the rider. S is blocked.</span>
       </div>
       <div class="control-card">
-        <strong>Player 2</strong>
+        <strong>${opponentLabel()}</strong>
+        ${p2Visual}
         <span>${p2Text}</span>
       </div>
     </div>
@@ -800,8 +844,9 @@ function showControls() {
 
 function showBriefing() {
   playSound("menu");
+  updateModeUi();
   matchModeEl.textContent = opponentMode === "bot" ? `BOT ${botDifficulty.toUpperCase()}` : "HUMAN DUEL";
-  appendLog(`mode selected: P2 ${opponentMode}${opponentMode === "bot" ? ` ${botDifficulty}` : ""}`, "system");
+  appendLog(`mode selected: ${opponentMode === "bot" ? "bot" : "P2 human"}${opponentMode === "bot" ? ` ${botDifficulty}` : ""}`, "system");
   showPanel(`
     <p class="eyebrow">ROUND BRIEFING</p>
     <h1><span>LAST</span> RIDER</h1>
@@ -905,12 +950,16 @@ function renderScene() {
   renderer.clear(true, true, true);
 
   if (gamePhase === "playing" || gamePhase === "ended") {
-    const leftWidth = Math.floor(width / 2);
-    const rightWidth = width - leftWidth;
     updateRiderCamera(players[0], riderCameras[0]);
-    updateRiderCamera(players[1], riderCameras[1]);
-    renderViewport(riderCameras[0], 0, 0, leftWidth, height);
-    renderViewport(riderCameras[1], leftWidth, 0, rightWidth, height);
+    if (opponentMode === "bot") {
+      renderViewport(riderCameras[0], 0, 0, width, height);
+    } else {
+      const leftWidth = Math.floor(width / 2);
+      const rightWidth = width - leftWidth;
+      updateRiderCamera(players[1], riderCameras[1]);
+      renderViewport(riderCameras[0], 0, 0, leftWidth, height);
+      renderViewport(riderCameras[1], leftWidth, 0, rightWidth, height);
+    }
   } else {
     updateOverviewCamera();
     renderViewport(overviewCamera, 0, 0, width, height);
@@ -988,6 +1037,7 @@ startButton.addEventListener("click", startSetup);
 createArena();
 resetRound();
 createPlanningMarkers();
+updateModeUi();
 updateScores();
 updateOverviewCamera();
 window.TronDevLog = {
