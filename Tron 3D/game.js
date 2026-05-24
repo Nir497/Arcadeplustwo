@@ -5,6 +5,9 @@ const HALF = Math.floor(ARENA_SIZE / 2);
 const CELL_SIZE = 1.2;
 const TICK_MS = 115;
 const RIDER_FOV = 78;
+const CHASE_DISTANCE = 5.2;
+const CHASE_HEIGHT = 2.4;
+const CHASE_LOOK_AHEAD = 7.4;
 const DIRECTIONS = {
   right: new THREE.Vector3(1, 0, 0),
   left: new THREE.Vector3(-1, 0, 0),
@@ -45,6 +48,16 @@ const overviewCamera = new THREE.PerspectiveCamera(60, window.innerWidth / windo
 const riderCameras = [
   new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 120),
   new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 120)
+];
+const riderCameraTargets = [
+  {
+    position: new THREE.Vector3(),
+    lookAt: new THREE.Vector3()
+  },
+  {
+    position: new THREE.Vector3(),
+    lookAt: new THREE.Vector3()
+  }
 ];
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -565,6 +578,10 @@ function beginRound() {
   setPhase("playing");
   lastTick = performance.now();
   accumulator = 0;
+  riderCameraTargets.forEach((target) => {
+    target.position.set(0, 0, 0);
+    target.lookAt.set(0, 0, 0);
+  });
   roundStateEl.textContent = "LIVE";
   sounds.engine.currentTime = 0;
   sounds.engine.play().catch(() => {});
@@ -581,16 +598,29 @@ function updateOverviewCamera() {
 }
 
 function updateRiderCamera(player, camera) {
+  const index = player.id === "p1" ? 0 : 1;
+  const cameraTarget = riderCameraTargets[index];
   const forward = player.direction.clone().normalize();
   const up = cameraUpFor(forward);
   const position = gridToWorld(player.position);
-  const eye = position.clone()
-    .add(forward.clone().multiplyScalar(0.18))
-    .add(up.clone().multiplyScalar(0.24));
-  const lookAt = position.clone().add(forward.multiplyScalar(8));
-  camera.position.copy(eye);
+  const desiredEye = position.clone()
+    .add(forward.clone().multiplyScalar(-CHASE_DISTANCE))
+    .add(up.clone().multiplyScalar(CHASE_HEIGHT));
+  const desiredLookAt = position.clone()
+    .add(forward.clone().multiplyScalar(CHASE_LOOK_AHEAD))
+    .add(up.clone().multiplyScalar(0.45));
+
+  if (cameraTarget.position.lengthSq() === 0) {
+    cameraTarget.position.copy(desiredEye);
+    cameraTarget.lookAt.copy(desiredLookAt);
+  } else {
+    cameraTarget.position.lerp(desiredEye, 0.24);
+    cameraTarget.lookAt.lerp(desiredLookAt, 0.28);
+  }
+
+  camera.position.copy(cameraTarget.position);
   camera.up.copy(up);
-  camera.lookAt(lookAt);
+  camera.lookAt(cameraTarget.lookAt);
 }
 
 function renderViewport(camera, x, y, width, height) {
@@ -612,12 +642,8 @@ function renderScene() {
     const rightWidth = width - leftWidth;
     updateRiderCamera(players[0], riderCameras[0]);
     updateRiderCamera(players[1], riderCameras[1]);
-    players[0].mesh.visible = false;
     renderViewport(riderCameras[0], 0, 0, leftWidth, height);
-    players[0].mesh.visible = players[0].alive;
-    players[1].mesh.visible = false;
     renderViewport(riderCameras[1], leftWidth, 0, rightWidth, height);
-    players[1].mesh.visible = players[1].alive;
   } else {
     updateOverviewCamera();
     renderViewport(overviewCamera, 0, 0, width, height);
