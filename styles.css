@@ -571,6 +571,8 @@ button.game-card {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
 }
 
 .back-button:hover,
