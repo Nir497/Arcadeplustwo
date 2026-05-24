@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tron 3D Light Cycles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main id="app" aria-label="Tron 3D Light Cycles">
+      <canvas id="gameCanvas" aria-label="3D Tron light cycle arena"></canvas>
+
+      <div class="hud" aria-live="polite">
+        <div class="score-panel cyan">
+          <span>P1</span>
+          <strong id="p1Score">0</strong>
+        </div>
+        <div class="status-panel">
+          <span id="roundState">IDLE</span>
+          <strong id="matchMode">3D GRID</strong>
+        </div>
+        <div class="score-panel orange">
+          <span>P2</span>
+          <strong id="p2Score">0</strong>
+        </div>
+      </div>
+
+      <section id="overlay" class="overlay" aria-live="assertive">
+        <div id="panel" class="panel">
+          <p class="eyebrow">LIGHT CYCLE PROGRAM</p>
+          <h1><span>TRON</span> 3D</h1>
+          <p class="lead">
+            Race through a cubic arena, turn on six axes, and leave solid light walls behind every move.
+          </p>
+          <div class="button-row">
+            <button id="startButton" class="primary-button" type="button">Start</button>
+          </div>
+          <p class="hint">P1: WASD + Q/E &nbsp; P2: Arrows + O/P</p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
