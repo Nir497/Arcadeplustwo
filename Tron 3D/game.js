@@ -32,6 +32,8 @@ const COLORS = {
 };
 
 const canvas = document.querySelector("#gameCanvas");
+const minimapCanvas = document.querySelector("#minimapCanvas");
+const minimapContext = minimapCanvas.getContext("2d");
 const overlay = document.querySelector("#overlay");
 const panel = document.querySelector("#panel");
 const startButton = document.querySelector("#startButton");
@@ -70,6 +72,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
+const minimapPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
 const arenaGroup = new THREE.Group();
 const trailGroup = new THREE.Group();
@@ -99,6 +102,7 @@ sounds.engine.volume = 0.26;
 
 let players;
 let occupied;
+let trailCells;
 let running = false;
 let gamePhase = "idle";
 let lastTick = 0;
@@ -394,6 +398,94 @@ function updatePlanningMarkers() {
   });
 }
 
+function resizeMinimap() {
+  const bounds = minimapCanvas.getBoundingClientRect();
+  const width = Math.max(1, Math.round(bounds.width * minimapPixelRatio));
+  const height = Math.max(1, Math.round(bounds.height * minimapPixelRatio));
+  if (minimapCanvas.width !== width || minimapCanvas.height !== height) {
+    minimapCanvas.width = width;
+    minimapCanvas.height = height;
+  }
+}
+
+function minimapPoint(position, originX, originY, cellSize) {
+  return {
+    x: originX + (position.x + HALF + 0.5) * cellSize,
+    y: originY + (position.z + HALF + 0.5) * cellSize
+  };
+}
+
+function drawMinimap() {
+  if (!minimapContext || !players || !trailCells) {
+    return;
+  }
+  resizeMinimap();
+  const width = minimapCanvas.width;
+  const height = minimapCanvas.height;
+  const padding = Math.round(10 * minimapPixelRatio);
+  const size = Math.min(width, height) - padding * 2;
+  const cellSize = size / ARENA_SIZE;
+  const originX = (width - size) / 2;
+  const originY = (height - size) / 2;
+
+  minimapContext.clearRect(0, 0, width, height);
+  minimapContext.fillStyle = "rgba(0, 6, 8, 0.92)";
+  minimapContext.fillRect(0, 0, width, height);
+  minimapContext.strokeStyle = "rgba(0, 255, 255, 0.18)";
+  minimapContext.lineWidth = Math.max(1, minimapPixelRatio);
+  minimapContext.strokeRect(originX, originY, size, size);
+
+  minimapContext.beginPath();
+  for (let i = 0; i <= ARENA_SIZE; i += 5) {
+    const line = originX + i * cellSize;
+    const row = originY + i * cellSize;
+    minimapContext.moveTo(line, originY);
+    minimapContext.lineTo(line, originY + size);
+    minimapContext.moveTo(originX, row);
+    minimapContext.lineTo(originX + size, row);
+  }
+  minimapContext.strokeStyle = "rgba(255, 255, 255, 0.07)";
+  minimapContext.lineWidth = Math.max(1, minimapPixelRatio * 0.6);
+  minimapContext.stroke();
+
+  trailCells.forEach((playerId, key) => {
+    const [x, z] = key.split(",").map(Number);
+    const color = playerId === "p1" ? COLORS.p1.glow : COLORS.p2.glow;
+    minimapContext.fillStyle = color;
+    minimapContext.globalAlpha = 0.72;
+    minimapContext.fillRect(
+      originX + (x + HALF) * cellSize,
+      originY + (z + HALF) * cellSize,
+      Math.max(1, cellSize),
+      Math.max(1, cellSize)
+    );
+  });
+  minimapContext.globalAlpha = 1;
+
+  players.forEach((player) => {
+    const point = minimapPoint(player.position, originX, originY, cellSize);
+    const color = player.id === "p1" ? COLORS.p1.glow : COLORS.p2.glow;
+    const radius = Math.max(4 * minimapPixelRatio, cellSize * 1.8);
+    minimapContext.fillStyle = color;
+    minimapContext.strokeStyle = "#ffffff";
+    minimapContext.lineWidth = Math.max(1, minimapPixelRatio);
+    minimapContext.beginPath();
+    minimapContext.arc(point.x, point.y, radius, 0, Math.PI * 2);
+    minimapContext.fill();
+    minimapContext.stroke();
+
+    minimapContext.beginPath();
+    minimapContext.moveTo(point.x, point.y);
+    minimapContext.lineTo(
+      point.x + player.direction.x * radius * 2,
+      point.y + player.direction.z * radius * 2
+    );
+    minimapContext.strokeStyle = color;
+    minimapContext.lineWidth = Math.max(2, minimapPixelRatio * 2);
+    minimapContext.stroke();
+  });
+}
+
 function gridToWorld(position) {
   return new THREE.Vector3(position.x * CELL_SIZE, position.y * CELL_SIZE, position.z * CELL_SIZE);
 }
@@ -481,12 +573,17 @@ function resetRound() {
   trailGroup.clear();
   cycleGroup.clear();
   occupied = new Set();
+  trailCells = new Map();
   movementTick = 0;
   players = [
     makeCycle("p1", COLORS.p1, { x: -14, y: 0, z: 0 }, DIRECTIONS.right),
     makeCycle("p2", COLORS.p2, { x: 14, y: 0, z: 0 }, DIRECTIONS.left)
   ];
-  players.forEach((player) => occupied.add(positionKey(player.position)));
+  players.forEach((player) => {
+    const key = positionKey(player.position);
+    occupied.add(key);
+    trailCells.set(key, player.id);
+  });
   updateCycleMeshes();
   appendLog(`round reset: P1 ${formatGrid(players[0].position)} -> ${directionName(players[0].direction)}, P2 ${formatGrid(players[1].position)} -> ${directionName(players[1].direction)}`, "system");
 }
@@ -673,7 +770,9 @@ function stepSimulation() {
   moves.forEach(({ player, from, to }) => {
     if (!crashed.has(player.id)) {
       player.position = to;
-      occupied.add(positionKey(to));
+      const key = positionKey(to);
+      occupied.add(key);
+      trailCells.set(key, player.id);
       createTrailSegment(player, from, to);
       appendLog(`tick ${movementTick}: ${player.id.toUpperCase()} moved ${directionName(player.direction)} ${formatGrid(from)} -> ${formatGrid(to)}`, "move");
     } else {
@@ -986,11 +1085,13 @@ function animate(now) {
 
   updateCycleVisuals();
   updatePlanningMarkers();
+  drawMinimap();
   renderScene();
 }
 
 function onResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
+  resizeMinimap();
 }
 
 window.addEventListener("resize", onResize);
