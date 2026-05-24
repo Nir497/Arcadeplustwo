@@ -550,6 +550,7 @@ button.game-card {
 }
 
 .back-button {
+  display: inline-block;
   margin-top: clamp(1.5rem, 4vw, 2.5rem);
   border: 0;
   color: rgba(101, 234, 255, 0.68);

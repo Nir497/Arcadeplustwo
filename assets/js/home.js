@@ -11,10 +11,6 @@ const GAMES = [
   { id: "tron-3d", label: "Tron 3D", color: "green" },
 ];
 
-const launcherView = document.getElementById("launcherView");
-const tronView = document.getElementById("tronView");
-const tronFolderButton = document.getElementById("tronFolderButton");
-const tronBackButton = document.getElementById("tronBackButton");
 const highScoresView = document.getElementById("highScoresView");
 const highScoresButton = document.getElementById("highScoresButton");
 const backButton = document.getElementById("backButton");
@@ -24,21 +20,6 @@ const scoreList = document.getElementById("scoreList");
 const scoreStatus = document.getElementById("scoreStatus");
 
 let activeGame = GAMES[0].id;
-
-function showLauncherView(view) {
-  const showingTron = view === "tron";
-  launcherView.hidden = showingTron;
-  tronView.hidden = !showingTron;
-}
-
-function openTronFolder() {
-  showLauncherView("tron");
-}
-
-function closeTronFolder() {
-  showLauncherView("home");
-  tronFolderButton.focus();
-}
 
 function openScores() {
   highScoresView.hidden = false;
@@ -92,8 +73,6 @@ function escapeHtml(value) {
 
 renderTabs();
 
-tronFolderButton.addEventListener("click", openTronFolder);
-tronBackButton.addEventListener("click", closeTronFolder);
 highScoresButton.addEventListener("click", openScores);
 backButton.addEventListener("click", closeScores);
 scoresBackdrop.addEventListener("click", closeScores);
