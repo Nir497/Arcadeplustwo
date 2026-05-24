@@ -39,6 +39,7 @@ const roundStateEl = document.querySelector("#roundState");
 const matchModeEl = document.querySelector("#matchMode");
 const app = document.querySelector("#app");
 const devLogVerbose = new URLSearchParams(window.location.search).has("devLog");
+const devLogEndpoint = "/__movement-log";
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
@@ -103,6 +104,7 @@ let logSequence = 0;
 let movementTick = 0;
 let devLogFileHandle = null;
 let devLogFlushTimer = 0;
+let devLogServerWarned = false;
 const devLogLines = [];
 
 function setPhase(phase) {
@@ -139,13 +141,43 @@ function appendLog(message, type = "system") {
   if (devLogVerbose) {
     console.debug(`[tron-dev-log] ${line}`);
   }
+  writeDevLogLineToServer(line);
   scheduleDevLogFileFlush();
 }
 
 function clearEventLog() {
   devLogLines.length = 0;
   logSequence = 0;
+  clearServerDevLog();
   appendLog("log cleared", "system");
+}
+
+function writeDevLogLineToServer(line) {
+  fetch(devLogEndpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain"
+    },
+    body: `${line}\n`,
+    keepalive: true
+  }).then((response) => {
+    if (!response.ok && !devLogServerWarned) {
+      devLogServerWarned = true;
+      console.warn("movementlogs.txt is not being written. Serve this folder with node server.js for automatic file logging.");
+    }
+  }).catch(() => {
+    if (!devLogServerWarned) {
+      devLogServerWarned = true;
+      console.warn("movementlogs.txt is not being written. Serve this folder with node server.js for automatic file logging.");
+    }
+  });
+}
+
+function clearServerDevLog() {
+  fetch(`${devLogEndpoint}/clear`, {
+    method: "POST",
+    keepalive: true
+  }).catch(() => {});
 }
 
 function devLogText() {
