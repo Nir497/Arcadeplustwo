@@ -1,6 +1,6 @@
 import * as THREE from "./assets/js/three.module.js";
 
-const ARENA_SIZE = 31;
+const ARENA_SIZE = 45;
 const HALF = Math.floor(ARENA_SIZE / 2);
 const CELL_SIZE = 1.2;
 const TICK_MS = 95;
@@ -47,10 +47,10 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 scene.fog = new THREE.FogExp2(0x02080c, 0.022);
 
-const overviewCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
+const overviewCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 180);
 const riderCameras = [
-  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 120),
-  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 120)
+  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 150),
+  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 150)
 ];
 const riderCameraTargets = [
   {
@@ -468,8 +468,8 @@ function resetRound() {
   occupied = new Set();
   movementTick = 0;
   players = [
-    makeCycle("p1", COLORS.p1, { x: -9, y: 0, z: 0 }, DIRECTIONS.right),
-    makeCycle("p2", COLORS.p2, { x: 9, y: 0, z: 0 }, DIRECTIONS.left)
+    makeCycle("p1", COLORS.p1, { x: -14, y: 0, z: 0 }, DIRECTIONS.right),
+    makeCycle("p2", COLORS.p2, { x: 14, y: 0, z: 0 }, DIRECTIONS.left)
   ];
   players.forEach((player) => occupied.add(positionKey(player.position)));
   updateCycleMeshes();
