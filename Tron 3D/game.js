@@ -85,14 +85,14 @@ orangeLight.position.set(10, 7, -8);
 scene.add(ambientLight, cyanLight, orangeLight);
 
 const sounds = {
-  countdown: new Audio("assets/sounds/countdown-beep.wav"),
-  start: new Audio("assets/sounds/round-start.wav"),
-  turn: new Audio("assets/sounds/turn-blip.wav"),
-  crash: new Audio("assets/sounds/crash.wav"),
-  win: new Audio("assets/sounds/round-win.wav"),
-  draw: new Audio("assets/sounds/round-draw.wav"),
-  menu: new Audio("assets/sounds/menu-select.wav"),
-  engine: new Audio("assets/sounds/engine-loop.wav")
+  countdown: new Audio("assets/sound/countdown-beep.wav"),
+  start: new Audio("assets/sound/round-start.wav"),
+  turn: new Audio("assets/sound/turn-blip.wav"),
+  crash: new Audio("assets/sound/crash.wav"),
+  win: new Audio("assets/sound/round-win.wav"),
+  draw: new Audio("assets/sound/round-draw.wav"),
+  menu: new Audio("assets/sound/menu-select.wav"),
+  engine: new Audio("assets/sound/engine-loop.wav")
 };
 sounds.engine.loop = true;
 sounds.engine.volume = 0.26;
