@@ -4,10 +4,12 @@ const ARENA_SIZE = 31;
 const HALF = Math.floor(ARENA_SIZE / 2);
 const CELL_SIZE = 1.2;
 const TICK_MS = 95;
-const RIDER_FOV = 78;
-const CHASE_DISTANCE = 6.2;
-const CHASE_HEIGHT = 2.8;
-const CHASE_LOOK_AHEAD = 8.5;
+const RIDER_FOV = 96;
+const CHASE_DISTANCE = 9.2;
+const CHASE_HEIGHT = 5.2;
+const CHASE_LOOK_AHEAD = 15.5;
+const CHASE_LOOK_HEIGHT = 0.72;
+const PLANNING_MARKER_COUNT = 6;
 const WALL_HEIGHT = 2.4;
 const DIRECTIONS = {
   right: new THREE.Vector3(1, 0, 0),
@@ -69,7 +71,8 @@ renderer.autoClear = false;
 const arenaGroup = new THREE.Group();
 const trailGroup = new THREE.Group();
 const cycleGroup = new THREE.Group();
-scene.add(arenaGroup, trailGroup, cycleGroup);
+const planningGroup = new THREE.Group();
+scene.add(arenaGroup, trailGroup, cycleGroup, planningGroup);
 
 const ambientLight = new THREE.AmbientLight(0x6bb8ff, 0.35);
 const cyanLight = new THREE.PointLight(0x00ffff, 1.8, 48);
@@ -106,6 +109,7 @@ let devLogFileHandle = null;
 let devLogFlushTimer = 0;
 let devLogServerWarned = false;
 const devLogLines = [];
+const planningMarkers = [];
 
 function setPhase(phase) {
   gamePhase = phase;
@@ -321,6 +325,58 @@ function createArena() {
   }
   starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
   scene.add(new THREE.Points(starGeometry, starMaterial));
+}
+
+function createPlanningMarkers() {
+  players.forEach((player) => {
+    const playerMarkers = [];
+    const color = new THREE.Color(player.colorSet.head);
+    for (let i = 0; i < PLANNING_MARKER_COUNT; i += 1) {
+      const marker = new THREE.Mesh(
+        new THREE.PlaneGeometry(CELL_SIZE * 0.82, CELL_SIZE * 0.82),
+        new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity: 0.26 - i * 0.028,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })
+      );
+      marker.rotation.x = -Math.PI / 2;
+      marker.position.y = 0.036 + i * 0.002;
+      marker.visible = false;
+      planningGroup.add(marker);
+      playerMarkers.push(marker);
+    }
+    planningMarkers.push(playerMarkers);
+  });
+}
+
+function updatePlanningMarkers() {
+  if (!players || planningMarkers.length !== players.length) {
+    return;
+  }
+  players.forEach((player, playerIndex) => {
+    const markers = planningMarkers[playerIndex];
+    if (!markers) {
+      return;
+    }
+    for (let i = 0; i < markers.length; i += 1) {
+      const marker = markers[i];
+      const cell = {
+        x: player.position.x + player.direction.x * (i + 1),
+        y: 0,
+        z: player.position.z + player.direction.z * (i + 1)
+      };
+      const key = positionKey(cell);
+      const blocked = occupied.has(key);
+      marker.visible = gamePhase === "playing" && player.alive && inBounds(cell);
+      marker.position.copy(gridToWorld(cell));
+      marker.position.y = 0.036 + i * 0.002;
+      marker.material.color.set(blocked ? 0xff2448 : player.colorSet.head);
+      marker.material.opacity = blocked ? 0.46 : 0.28 - i * 0.028;
+    }
+  });
 }
 
 function gridToWorld(position) {
@@ -819,14 +875,14 @@ function updateRiderCamera(player, camera) {
     .add(up.clone().multiplyScalar(CHASE_HEIGHT));
   const desiredLookAt = position.clone()
     .add(forward.clone().multiplyScalar(CHASE_LOOK_AHEAD))
-    .add(up.clone().multiplyScalar(0.45));
+    .add(up.clone().multiplyScalar(CHASE_LOOK_HEIGHT));
 
   if (cameraTarget.position.lengthSq() === 0) {
     cameraTarget.position.copy(desiredEye);
     cameraTarget.lookAt.copy(desiredLookAt);
   } else {
-    cameraTarget.position.lerp(desiredEye, 0.24);
-    cameraTarget.lookAt.lerp(desiredLookAt, 0.28);
+    cameraTarget.position.lerp(desiredEye, 0.18);
+    cameraTarget.lookAt.lerp(desiredLookAt, 0.2);
   }
 
   camera.position.copy(cameraTarget.position);
@@ -880,6 +936,7 @@ function animate(now) {
   }
 
   updateCycleVisuals();
+  updatePlanningMarkers();
   renderScene();
 }
 
@@ -930,6 +987,7 @@ window.addEventListener("keydown", (event) => {
 startButton.addEventListener("click", startSetup);
 createArena();
 resetRound();
+createPlanningMarkers();
 updateScores();
 updateOverviewCamera();
 window.TronDevLog = {
