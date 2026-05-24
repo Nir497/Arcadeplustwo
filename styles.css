@@ -549,11 +549,19 @@ button.game-card {
 }
 
 .back-button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-top: clamp(1.5rem, 4vw, 2.5rem);
-  border: 0;
-  color: rgba(101, 234, 255, 0.68);
-  background: transparent;
+  border: 2px solid var(--cyan);
+  border-radius: 12px;
+  padding: 0.72rem 1.2rem 0.62rem;
+  color: var(--cyan);
+  background: rgba(7, 10, 10, 0.82);
+  box-shadow:
+    0 0 7px var(--cyan),
+    0 0 24px rgba(101, 234, 255, 0.36),
+    inset 0 0 18px rgba(101, 234, 255, 0.12);
   font: inherit;
   font-size: 1.15rem;
   letter-spacing: 0.08em;
@@ -563,9 +571,14 @@ button.game-card {
 
 .back-button:hover,
 .back-button:focus-visible {
-  color: var(--cyan);
+  color: var(--bg);
+  background: var(--cyan);
   outline: none;
-  text-shadow: 0 0 14px rgba(101, 234, 255, 0.64);
+  text-shadow: none;
+}
+
+.launcher-back-button {
+  width: fit-content;
 }
 
 @media (max-width: 980px) {
