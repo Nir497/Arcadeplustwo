@@ -351,6 +351,30 @@ function isOpposite(a, b) {
   return a.x + b.x === 0 && a.y + b.y === 0 && a.z + b.z === 0;
 }
 
+function turnLeft(direction) {
+  return new THREE.Vector3(direction.z, 0, -direction.x);
+}
+
+function turnRight(direction) {
+  return new THREE.Vector3(-direction.z, 0, direction.x);
+}
+
+function directionForControl(player, control) {
+  if (control === "straight") {
+    return player.direction.clone();
+  }
+  if (control === "left") {
+    return turnLeft(player.direction);
+  }
+  if (control === "right") {
+    return turnRight(player.direction);
+  }
+  if (control === "reverse") {
+    return player.direction.clone().multiplyScalar(-1);
+  }
+  return null;
+}
+
 function makeCycle(id, colorSet, start, direction) {
   const material = new THREE.MeshStandardMaterial({
     color: colorSet.head,
@@ -468,25 +492,25 @@ function setDirection(player, direction) {
   };
 }
 
-function directionFromKey(event) {
+function controlFromKey(event) {
   const key = event.key.toLowerCase();
   const p1Map = {
-    d: DIRECTIONS.right,
-    a: DIRECTIONS.left,
-    w: DIRECTIONS.forward,
-    s: DIRECTIONS.back
+    d: "right",
+    a: "left",
+    w: "straight",
+    s: "reverse"
   };
   const p2Map = {
-    arrowright: DIRECTIONS.right,
-    arrowleft: DIRECTIONS.left,
-    arrowup: DIRECTIONS.forward,
-    arrowdown: DIRECTIONS.back
+    arrowright: "right",
+    arrowleft: "left",
+    arrowup: "straight",
+    arrowdown: "reverse"
   };
   if (p1Map[key]) {
-    return { playerIndex: 0, direction: p1Map[key] };
+    return { playerIndex: 0, control: p1Map[key] };
   }
   if (p2Map[key]) {
-    return { playerIndex: 1, direction: p2Map[key] };
+    return { playerIndex: 1, control: p2Map[key] };
   }
   return null;
 }
@@ -695,7 +719,7 @@ function showDifficulty() {
 function showControls() {
   playSound("menu");
   const p2Text = opponentMode === "human"
-    ? "Arrow keys steer on the same ground as Player 1."
+    ? "Up continues forward. Left and Right turn relative to the rider. Down is blocked."
     : "Bot steers on the same ground automatically at each tick.";
   showPanel(`
     <p class="eyebrow">CONTROL MAP</p>
@@ -703,7 +727,7 @@ function showControls() {
     <div class="control-grid">
       <div class="control-card">
         <strong>Player 1</strong>
-        <span>W forward, S back, A left, D right.</span>
+        <span>W continues forward. A and D turn relative to the rider. S is blocked.</span>
       </div>
       <div class="control-card">
         <strong>Player 2</strong>
@@ -886,20 +910,21 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  const mapped = directionFromKey(event);
+  const mapped = controlFromKey(event);
   if (!mapped) {
     appendLog(`key action: "${rawKey}" has no movement mapping`, "reject");
     return;
   }
   if (opponentMode === "bot" && mapped.playerIndex === 1) {
     event.preventDefault();
-    appendLog(`key action: ${rawKey} maps to P2 ${directionName(mapped.direction)} but P2 is bot-controlled`, "reject");
+    appendLog(`key action: ${rawKey} maps to P2 ${mapped.control} but P2 is bot-controlled`, "reject");
     return;
   }
   event.preventDefault();
   const player = players[mapped.playerIndex];
-  const result = setDirection(player, mapped.direction);
-  appendLog(`key action: ${player.id.toUpperCase()} ${directionName(mapped.direction)} ${result.accepted ? "accepted" : "rejected"} (${result.reason})`, result.accepted ? "key" : "reject");
+  const direction = directionForControl(player, mapped.control);
+  const result = setDirection(player, direction);
+  appendLog(`key action: ${player.id.toUpperCase()} ${mapped.control} -> ${directionName(direction)} ${result.accepted ? "accepted" : "rejected"} (${result.reason})`, result.accepted ? "key" : "reject");
 });
 
 startButton.addEventListener("click", startSetup);
