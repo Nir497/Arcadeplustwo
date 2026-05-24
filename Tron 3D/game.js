@@ -118,6 +118,7 @@ let gamePhase = "idle";
 let lastTick = 0;
 let accumulator = 0;
 let scores = { p1: 0, p2: 0 };
+let submittedScore = false;
 let opponentMode = "bot";
 let botDifficulty = "hard";
 let logSequence = 0;
@@ -1349,6 +1350,16 @@ function endRound(crashed) {
   document.querySelector("#restartButton").addEventListener("click", startSetup);
 }
 
+function submitGameOverScore() {
+  if (submittedScore) {
+    return;
+  }
+
+  submittedScore = Boolean(
+    window.ArcadeHighScores?.promptAndSubmit("tron-3d", Math.max(scores.p1, scores.p2))
+  );
+}
+
 function updateScores() {
   p1ScoreEl.textContent = scores.p1;
   p2ScoreEl.textContent = scores.p2;
@@ -1364,6 +1375,10 @@ function hidePanel() {
 }
 
 function startSetup() {
+  if (gamePhase === "ended") {
+    submitGameOverScore();
+  }
+
   setPhase("setup");
   updateModeUi();
   playSound("menu");
@@ -1376,7 +1391,7 @@ function startSetup() {
       <button id="humanButton" class="choice-button" type="button">Human</button>
       <button id="botButton" class="choice-button orange-choice" type="button">Bot</button>
     </div>
-    <p class="hint">No high scores are recorded in this build</p>
+    <p class="hint">High scores are saved when you restart after a crash</p>
   `);
   document.querySelector("#humanButton").addEventListener("click", () => {
     opponentMode = "human";
@@ -1482,6 +1497,7 @@ function showBriefing() {
 function startCountdown() {
   setPhase("countdown");
   resetRound();
+  submittedScore = false;
   appendLog("countdown started", "system");
   const sequence = ["3", "2", "1", "GO"];
   let index = 0;

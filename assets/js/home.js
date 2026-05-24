@@ -8,6 +8,7 @@ const GAMES = [
   { id: "tron", label: "Tron", color: "red" },
   { id: "tron-2", label: "Tron 2.0", color: "cyan" },
   { id: "tron-3", label: "Tron 3.o", color: "yellow" },
+  { id: "tron-3d", label: "Tron 3D", color: "green" },
 ];
 
 const launcherView = document.getElementById("launcherView");
