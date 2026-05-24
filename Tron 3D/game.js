@@ -38,8 +38,7 @@ const p2ScoreEl = document.querySelector("#p2Score");
 const roundStateEl = document.querySelector("#roundState");
 const matchModeEl = document.querySelector("#matchMode");
 const app = document.querySelector("#app");
-const eventLogEl = document.querySelector("#eventLog");
-const clearLogButton = document.querySelector("#clearLogButton");
+const devLogVerbose = new URLSearchParams(window.location.search).has("devLog");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
@@ -102,7 +101,9 @@ let opponentMode = "bot";
 let botDifficulty = "hard";
 let logSequence = 0;
 let movementTick = 0;
-const maxLogEntries = 260;
+let devLogFileHandle = null;
+let devLogFlushTimer = 0;
+const devLogLines = [];
 
 function setPhase(phase) {
   gamePhase = phase;
@@ -132,20 +133,73 @@ function formatGrid(position) {
 
 function appendLog(message, type = "system") {
   logSequence += 1;
-  const item = document.createElement("li");
-  item.className = `${type}-log`;
-  item.textContent = `${String(logSequence).padStart(4, "0")} ${message}`;
-  eventLogEl.appendChild(item);
-  while (eventLogEl.children.length > maxLogEntries) {
-    eventLogEl.removeChild(eventLogEl.firstElementChild);
+  const time = new Date().toISOString();
+  const line = `${String(logSequence).padStart(4, "0")} ${time} [${type}] ${message}`;
+  devLogLines.push(line);
+  if (devLogVerbose) {
+    console.debug(`[tron-dev-log] ${line}`);
   }
-  eventLogEl.scrollTop = eventLogEl.scrollHeight;
+  scheduleDevLogFileFlush();
 }
 
 function clearEventLog() {
-  eventLogEl.replaceChildren();
+  devLogLines.length = 0;
   logSequence = 0;
   appendLog("log cleared", "system");
+}
+
+function devLogText() {
+  return `${devLogLines.join("\n")}\n`;
+}
+
+function downloadDevLog() {
+  const url = URL.createObjectURL(new Blob([devLogText()], { type: "text/plain" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `tron-dev-log-${new Date().toISOString().replace(/[:.]/g, "-")}.txt`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+async function writeDevLogFile() {
+  if (!devLogFileHandle) {
+    return;
+  }
+  const writable = await devLogFileHandle.createWritable();
+  await writable.write(devLogText());
+  await writable.close();
+}
+
+function scheduleDevLogFileFlush() {
+  if (!devLogFileHandle || devLogFlushTimer) {
+    return;
+  }
+  devLogFlushTimer = window.setTimeout(() => {
+    devLogFlushTimer = 0;
+    writeDevLogFile().catch((error) => {
+      console.error("Failed to write Tron dev log file", error);
+    });
+  }, 120);
+}
+
+async function chooseDevLogFile() {
+  if (!window.showSaveFilePicker) {
+    downloadDevLog();
+    return "downloaded";
+  }
+  devLogFileHandle = await window.showSaveFilePicker({
+    suggestedName: `tron-dev-log-${new Date().toISOString().replace(/[:.]/g, "-")}.txt`,
+    types: [
+      {
+        description: "Text log",
+        accept: {
+          "text/plain": [".txt"]
+        }
+      }
+    ]
+  });
+  await writeDevLogFile();
+  return "file-selected";
 }
 
 function playSound(name) {
@@ -793,6 +847,13 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (event.code === "KeyL" && event.shiftKey && (event.metaKey || event.ctrlKey)) {
+    event.preventDefault();
+    downloadDevLog();
+    appendLog("dev log downloaded with keyboard shortcut", "system");
+    return;
+  }
+
   const mapped = directionFromKey(event);
   if (!mapped) {
     appendLog(`key action: "${rawKey}" has no movement mapping`, "reject");
@@ -810,10 +871,16 @@ window.addEventListener("keydown", (event) => {
 });
 
 startButton.addEventListener("click", startSetup);
-clearLogButton.addEventListener("click", clearEventLog);
 createArena();
 resetRound();
 updateScores();
 updateOverviewCamera();
+window.TronDevLog = {
+  clear: clearEventLog,
+  download: downloadDevLog,
+  lines: devLogLines,
+  save: chooseDevLogFile,
+  text: devLogText
+};
 appendLog("logger ready: real keydown events and simulation moves will be recorded", "system");
 requestAnimationFrame(animate);

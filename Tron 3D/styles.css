@@ -163,73 +163,6 @@ button {
   font-size: 1rem;
 }
 
-.log-panel {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  z-index: 4;
-  width: min(520px, calc(100vw - 36px));
-  max-height: min(34vh, 320px);
-  border: 1px solid rgba(0, 255, 102, 0.52);
-  background: rgba(0, 0, 0, 0.78);
-  box-shadow: 0 0 24px rgba(0, 255, 102, 0.14), inset 0 0 22px rgba(0, 255, 102, 0.06);
-  color: #d8ffe8;
-  pointer-events: auto;
-}
-
-.log-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-bottom: 1px solid rgba(0, 255, 102, 0.28);
-  padding: 8px 10px;
-  color: var(--green);
-  font-size: 0.82rem;
-  text-transform: uppercase;
-}
-
-.log-header button {
-  border: 1px solid rgba(0, 255, 102, 0.58);
-  background: rgba(0, 0, 0, 0.82);
-  color: var(--green);
-  cursor: pointer;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-}
-
-.event-log {
-  height: calc(min(34vh, 320px) - 38px);
-  margin: 0;
-  padding: 8px 10px 10px 30px;
-  overflow-y: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.72rem;
-  line-height: 1.35;
-}
-
-.event-log li {
-  margin: 0 0 5px;
-  color: #c7f7d5;
-}
-
-.event-log li::marker {
-  color: rgba(0, 255, 102, 0.7);
-}
-
-.event-log .key-log {
-  color: #d9fbff;
-}
-
-.event-log .move-log {
-  color: #ffe5bd;
-}
-
-.event-log .reject-log,
-.event-log .crash-log {
-  color: #ffb8c2;
-}
-
 .overlay {
   position: absolute;
   inset: 0;
@@ -398,17 +331,6 @@ h1 span {
 
   .control-grid {
     grid-template-columns: 1fr;
-  }
-
-  .log-panel {
-    right: 10px;
-    bottom: 10px;
-    max-height: 24vh;
-  }
-
-  .event-log {
-    height: calc(24vh - 38px);
-    font-size: 0.62rem;
   }
 
   .viewport-labels {
