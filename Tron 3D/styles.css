@@ -48,6 +48,59 @@ button {
   height: 100%;
 }
 
+.split-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  width: 1px;
+  background: linear-gradient(var(--cyan), #fff, var(--orange));
+  box-shadow: 0 0 22px rgba(0, 255, 255, 0.44), 0 0 22px rgba(255, 153, 0, 0.44);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.viewport-labels {
+  position: absolute;
+  inset: auto 18px 18px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.viewport-labels span {
+  justify-self: start;
+  border: 1px solid currentColor;
+  background: rgba(0, 0, 0, 0.58);
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.06);
+}
+
+.viewport-labels span:last-child {
+  justify-self: end;
+}
+
+.playing .split-divider,
+.playing .viewport-labels,
+.ended .split-divider,
+.ended .viewport-labels {
+  opacity: 1;
+}
+
+.cyan-label {
+  color: var(--cyan);
+}
+
+.orange-label {
+  color: var(--orange);
+}
+
 .hud {
   position: absolute;
   inset: 18px 18px auto;
@@ -278,6 +331,16 @@ h1 span {
 
   .control-grid {
     grid-template-columns: 1fr;
+  }
+
+  .viewport-labels {
+    inset: auto 10px 10px;
+    gap: 10px;
+  }
+
+  .viewport-labels span {
+    padding: 6px 7px;
+    font-size: 0.66rem;
   }
 }
 

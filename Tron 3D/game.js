@@ -1,10 +1,10 @@
-import * as THREE from "https://unpkg.com/three@0.164.1/build/three.module.js";
+import * as THREE from "./assets/js/three.module.js";
 
 const ARENA_SIZE = 25;
 const HALF = Math.floor(ARENA_SIZE / 2);
 const CELL_SIZE = 1.2;
 const TICK_MS = 115;
-const CAMERA_LERP = 0.075;
+const RIDER_FOV = 78;
 const DIRECTIONS = {
   right: new THREE.Vector3(1, 0, 0),
   left: new THREE.Vector3(-1, 0, 0),
@@ -35,16 +35,22 @@ const p1ScoreEl = document.querySelector("#p1Score");
 const p2ScoreEl = document.querySelector("#p2Score");
 const roundStateEl = document.querySelector("#roundState");
 const matchModeEl = document.querySelector("#matchMode");
+const app = document.querySelector("#app");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 scene.fog = new THREE.FogExp2(0x02080c, 0.028);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
+const overviewCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
+const riderCameras = [
+  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 120),
+  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 120)
+];
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.autoClear = false;
 
 const arenaGroup = new THREE.Group();
 const trailGroup = new THREE.Group();
@@ -80,6 +86,12 @@ let accumulator = 0;
 let scores = { p1: 0, p2: 0 };
 let opponentMode = "bot";
 let botDifficulty = "hard";
+
+function setPhase(phase) {
+  gamePhase = phase;
+  app.classList.toggle("playing", phase === "playing");
+  app.classList.toggle("ended", phase === "ended");
+}
 
 function playSound(name) {
   const sound = sounds[name];
@@ -216,6 +228,13 @@ function resetRound() {
   ];
   players.forEach((player) => occupied.add(positionKey(player.position)));
   updateCycleMeshes();
+}
+
+function cameraUpFor(direction) {
+  if (Math.abs(direction.y) === 1) {
+    return new THREE.Vector3(0, 0, direction.y > 0 ? 1 : -1);
+  }
+  return new THREE.Vector3(0, 1, 0);
 }
 
 function createTrailSegment(player, from, to) {
@@ -385,7 +404,7 @@ function stepSimulation() {
 
 function endRound(crashed) {
   running = false;
-  gamePhase = "ended";
+  setPhase("ended");
   sounds.engine.pause();
   playSound("crash");
   roundStateEl.textContent = "CRASH";
@@ -433,7 +452,7 @@ function hidePanel() {
 }
 
 function startSetup() {
-  gamePhase = "setup";
+  setPhase("setup");
   playSound("menu");
   showPanel(`
     <p class="eyebrow">LINK SETUP</p>
@@ -517,7 +536,7 @@ function showBriefing() {
 }
 
 function startCountdown() {
-  gamePhase = "countdown";
+  setPhase("countdown");
   resetRound();
   const sequence = ["3", "2", "1", "GO"];
   let index = 0;
@@ -543,7 +562,7 @@ function startCountdown() {
 function beginRound() {
   hidePanel();
   running = true;
-  gamePhase = "playing";
+  setPhase("playing");
   lastTick = performance.now();
   accumulator = 0;
   roundStateEl.textContent = "LIVE";
@@ -551,14 +570,60 @@ function beginRound() {
   sounds.engine.play().catch(() => {});
 }
 
-function updateCamera() {
+function updateOverviewCamera() {
   const p1 = players?.[0]?.mesh.position || new THREE.Vector3();
   const p2 = players?.[1]?.mesh.position || new THREE.Vector3();
   const center = p1.clone().add(p2).multiplyScalar(0.5);
   const offset = new THREE.Vector3(24, 22, 30);
   const targetPosition = center.clone().add(offset);
-  camera.position.lerp(targetPosition, CAMERA_LERP);
-  camera.lookAt(center);
+  overviewCamera.position.lerp(targetPosition, 0.075);
+  overviewCamera.lookAt(center);
+}
+
+function updateRiderCamera(player, camera) {
+  const forward = player.direction.clone().normalize();
+  const up = cameraUpFor(forward);
+  const position = gridToWorld(player.position);
+  const eye = position.clone()
+    .add(forward.clone().multiplyScalar(0.18))
+    .add(up.clone().multiplyScalar(0.24));
+  const lookAt = position.clone().add(forward.multiplyScalar(8));
+  camera.position.copy(eye);
+  camera.up.copy(up);
+  camera.lookAt(lookAt);
+}
+
+function renderViewport(camera, x, y, width, height) {
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setViewport(x, y, width, height);
+  renderer.setScissor(x, y, width, height);
+  renderer.render(scene, camera);
+}
+
+function renderScene() {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  renderer.setScissorTest(true);
+  renderer.clear(true, true, true);
+
+  if (gamePhase === "playing" || gamePhase === "ended") {
+    const leftWidth = Math.floor(width / 2);
+    const rightWidth = width - leftWidth;
+    updateRiderCamera(players[0], riderCameras[0]);
+    updateRiderCamera(players[1], riderCameras[1]);
+    players[0].mesh.visible = false;
+    renderViewport(riderCameras[0], 0, 0, leftWidth, height);
+    players[0].mesh.visible = players[0].alive;
+    players[1].mesh.visible = false;
+    renderViewport(riderCameras[1], leftWidth, 0, rightWidth, height);
+    players[1].mesh.visible = players[1].alive;
+  } else {
+    updateOverviewCamera();
+    renderViewport(overviewCamera, 0, 0, width, height);
+  }
+
+  renderer.setScissorTest(false);
 }
 
 function animate(now) {
@@ -577,13 +642,10 @@ function animate(now) {
     }
   }
 
-  updateCamera();
-  renderer.render(scene, camera);
+  renderScene();
 }
 
 function onResize() {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
@@ -609,5 +671,5 @@ startButton.addEventListener("click", startSetup);
 createArena();
 resetRound();
 updateScores();
-updateCamera();
+updateOverviewCamera();
 requestAnimationFrame(animate);
