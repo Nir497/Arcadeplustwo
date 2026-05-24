@@ -89,6 +89,7 @@ body::after {
   border-radius: 50%;
   background: rgba(82, 238, 255, 0.08);
   filter: blur(52px);
+  pointer-events: none;
 }
 
 .hero {
@@ -584,6 +585,8 @@ button.game-card {
 }
 
 .launcher-back-button {
+  position: relative;
+  z-index: 5;
   width: fit-content;
 }
 
