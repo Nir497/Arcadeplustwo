@@ -47,9 +47,25 @@
             <span class="game-copy">Rider POV light cycles in a 3D arena.</span>
           </a>
         </section>
-
-        <a class="back-button launcher-back-button" href="index.html">← Back to Home</a>
+        <button class="back-button launcher-back-button" id="backHomeButton" type="button">← Go back home</button>
       </section>
     </main>
+    <script>
+      const backHomeButton = document.getElementById("backHomeButton");
+
+      backHomeButton.addEventListener("click", () => {
+        try {
+          const referrer = document.referrer ? new URL(document.referrer) : null;
+          if (referrer && referrer.origin === location.origin) {
+            history.back();
+            return;
+          }
+        } catch {
+          // Fall through to the home page.
+        }
+
+        location.href = "index.html";
+      });
+    </script>
   </body>
 </html>
