@@ -1,18 +1,17 @@
 import * as THREE from "./assets/js/three.module.js";
 
-const ARENA_SIZE = 25;
+const ARENA_SIZE = 31;
 const HALF = Math.floor(ARENA_SIZE / 2);
 const CELL_SIZE = 1.2;
-const TICK_MS = 115;
+const TICK_MS = 95;
 const RIDER_FOV = 78;
-const CHASE_DISTANCE = 5.2;
-const CHASE_HEIGHT = 2.4;
-const CHASE_LOOK_AHEAD = 7.4;
+const CHASE_DISTANCE = 6.2;
+const CHASE_HEIGHT = 2.8;
+const CHASE_LOOK_AHEAD = 8.5;
+const WALL_HEIGHT = 2.4;
 const DIRECTIONS = {
   right: new THREE.Vector3(1, 0, 0),
   left: new THREE.Vector3(-1, 0, 0),
-  up: new THREE.Vector3(0, 1, 0),
-  down: new THREE.Vector3(0, -1, 0),
   forward: new THREE.Vector3(0, 0, -1),
   back: new THREE.Vector3(0, 0, 1)
 };
@@ -42,7 +41,7 @@ const app = document.querySelector("#app");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
-scene.fog = new THREE.FogExp2(0x02080c, 0.028);
+scene.fog = new THREE.FogExp2(0x02080c, 0.022);
 
 const overviewCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
 const riderCameras = [
@@ -72,9 +71,9 @@ scene.add(arenaGroup, trailGroup, cycleGroup);
 
 const ambientLight = new THREE.AmbientLight(0x6bb8ff, 0.35);
 const cyanLight = new THREE.PointLight(0x00ffff, 1.8, 48);
-cyanLight.position.set(-10, 10, 10);
+cyanLight.position.set(-10, 9, 10);
 const orangeLight = new THREE.PointLight(0xff9900, 1.5, 48);
-orangeLight.position.set(10, -4, -8);
+orangeLight.position.set(10, 7, -8);
 scene.add(ambientLight, cyanLight, orangeLight);
 
 const sounds = {
@@ -118,61 +117,81 @@ function playSound(name) {
 function createArena() {
   const sideLength = ARENA_SIZE * CELL_SIZE;
   const halfWorld = HALF * CELL_SIZE;
-  const gridMaterial = new THREE.LineBasicMaterial({
-    color: 0x114a52,
-    transparent: true,
-    opacity: 0.42
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(sideLength, sideLength),
+    new THREE.MeshStandardMaterial({
+      color: 0x02070a,
+      emissive: 0x001722,
+      emissiveIntensity: 0.8,
+      roughness: 0.62,
+      metalness: 0.15
+    })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.02;
+  arenaGroup.add(floor);
+
+  const grid = new THREE.GridHelper(sideLength, ARENA_SIZE, 0x00d8ff, 0x12323c);
+  grid.position.y = 0.015;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.62;
+  arenaGroup.add(grid);
+
+  const warningGrid = new THREE.GridHelper(sideLength, Math.max(4, Math.floor(ARENA_SIZE / 3)), 0xff1744, 0x2b0008);
+  warningGrid.position.y = 0.02;
+  warningGrid.material.transparent = true;
+  warningGrid.material.opacity = 0.36;
+  arenaGroup.add(warningGrid);
+
+  const railMaterial = new THREE.MeshStandardMaterial({
+    color: 0xff1f36,
+    emissive: 0xff1028,
+    emissiveIntensity: 1.8,
+    roughness: 0.32,
+    metalness: 0.25
   });
-  const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.9 });
+  const wallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x220006,
+    emissive: 0xff1028,
+    emissiveIntensity: 0.34,
+    transparent: true,
+    opacity: 0.32,
+    side: THREE.DoubleSide
+  });
 
-  for (let axis = 0; axis < 3; axis += 1) {
-    for (let side = -1; side <= 1; side += 2) {
-      const helper = new THREE.GridHelper(sideLength, ARENA_SIZE, 0x0d363f, 0x07181f);
-      helper.material.transparent = true;
-      helper.material.opacity = 0.38;
-
-      if (axis === 0) {
-        helper.rotation.z = Math.PI / 2;
-        helper.position.x = side * halfWorld;
-      } else if (axis === 1) {
-        helper.position.y = side * halfWorld;
-      } else {
-        helper.rotation.x = Math.PI / 2;
-        helper.position.z = side * halfWorld;
-      }
-      arenaGroup.add(helper);
-    }
-  }
-
-  const edgeGeometry = new THREE.BufferGeometry();
-  const points = [];
-  const corners = [
-    [-halfWorld, -halfWorld, -halfWorld],
-    [halfWorld, -halfWorld, -halfWorld],
-    [halfWorld, halfWorld, -halfWorld],
-    [-halfWorld, halfWorld, -halfWorld],
-    [-halfWorld, -halfWorld, halfWorld],
-    [halfWorld, -halfWorld, halfWorld],
-    [halfWorld, halfWorld, halfWorld],
-    [-halfWorld, halfWorld, halfWorld]
-  ].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-  const edgePairs = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
-  edgePairs.forEach(([a, b]) => points.push(corners[a], corners[b]));
-  edgeGeometry.setFromPoints(points);
-  arenaGroup.add(new THREE.LineSegments(edgeGeometry, edgeMaterial));
+  const railGeometryX = new THREE.BoxGeometry(sideLength + CELL_SIZE, 0.26, 0.26);
+  const railGeometryZ = new THREE.BoxGeometry(0.26, 0.26, sideLength + CELL_SIZE);
+  const wallGeometryX = new THREE.BoxGeometry(sideLength + CELL_SIZE, WALL_HEIGHT, 0.12);
+  const wallGeometryZ = new THREE.BoxGeometry(0.12, WALL_HEIGHT, sideLength + CELL_SIZE);
+  [
+    { geometry: railGeometryX, position: [0, 0.16, -halfWorld - CELL_SIZE * 0.5] },
+    { geometry: railGeometryX, position: [0, 0.16, halfWorld + CELL_SIZE * 0.5] },
+    { geometry: railGeometryZ, position: [-halfWorld - CELL_SIZE * 0.5, 0.16, 0] },
+    { geometry: railGeometryZ, position: [halfWorld + CELL_SIZE * 0.5, 0.16, 0] }
+  ].forEach(({ geometry, position }) => {
+    const rail = new THREE.Mesh(geometry, railMaterial);
+    rail.position.set(...position);
+    arenaGroup.add(rail);
+  });
+  [
+    { geometry: wallGeometryX, position: [0, WALL_HEIGHT / 2, -halfWorld - CELL_SIZE * 0.5] },
+    { geometry: wallGeometryX, position: [0, WALL_HEIGHT / 2, halfWorld + CELL_SIZE * 0.5] },
+    { geometry: wallGeometryZ, position: [-halfWorld - CELL_SIZE * 0.5, WALL_HEIGHT / 2, 0] },
+    { geometry: wallGeometryZ, position: [halfWorld + CELL_SIZE * 0.5, WALL_HEIGHT / 2, 0] }
+  ].forEach(({ geometry, position }) => {
+    const wall = new THREE.Mesh(geometry, wallMaterial);
+    wall.position.set(...position);
+    arenaGroup.add(wall);
+  });
 
   const starMaterial = new THREE.PointsMaterial({ color: 0x8fdfff, size: 0.035, transparent: true, opacity: 0.45 });
   const starGeometry = new THREE.BufferGeometry();
   const starPositions = [];
   for (let i = 0; i < 420; i += 1) {
-    starPositions.push((Math.random() - 0.5) * 120, (Math.random() - 0.5) * 90, (Math.random() - 0.5) * 120);
+    starPositions.push((Math.random() - 0.5) * 120, Math.random() * 60 + 16, (Math.random() - 0.5) * 120);
   }
   starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
   scene.add(new THREE.Points(starGeometry, starMaterial));
-
-  const subtleLine = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sideLength, sideLength, sideLength)), gridMaterial);
-  subtleLine.scale.setScalar(0.998);
-  arenaGroup.add(subtleLine);
 }
 
 function gridToWorld(position) {
@@ -180,7 +199,7 @@ function gridToWorld(position) {
 }
 
 function positionKey(position) {
-  return `${position.x},${position.y},${position.z}`;
+  return `${position.x},${position.z}`;
 }
 
 function cloneGrid(position) {
@@ -196,7 +215,7 @@ function addGrid(position, direction) {
 }
 
 function inBounds(position) {
-  return Math.abs(position.x) <= HALF && Math.abs(position.y) <= HALF && Math.abs(position.z) <= HALF;
+  return Math.abs(position.x) <= HALF && Math.abs(position.z) <= HALF;
 }
 
 function isOpposite(a, b) {
@@ -211,10 +230,11 @@ function makeCycle(id, colorSet, start, direction) {
     roughness: 0.28,
     metalness: 0.25
   });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.62, 1.75), material);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.54, 1.75), material);
+  body.position.y = 0.36;
   const nose = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.8, 4), material);
   nose.rotation.x = Math.PI / 2;
-  nose.position.z = -1.05;
+  nose.position.set(0, 0.36, -1.05);
   const group = new THREE.Group();
   group.add(body, nose);
   group.position.copy(gridToWorld(start));
@@ -226,6 +246,8 @@ function makeCycle(id, colorSet, start, direction) {
     position: cloneGrid(start),
     direction: direction.clone(),
     pendingDirection: direction.clone(),
+    renderPosition: gridToWorld(start),
+    renderDirection: direction.clone(),
     mesh: group,
     alive: true
   };
@@ -236,18 +258,11 @@ function resetRound() {
   cycleGroup.clear();
   occupied = new Set();
   players = [
-    makeCycle("p1", COLORS.p1, { x: -8, y: -4, z: 5 }, DIRECTIONS.right),
-    makeCycle("p2", COLORS.p2, { x: 8, y: 4, z: -5 }, DIRECTIONS.left)
+    makeCycle("p1", COLORS.p1, { x: -9, y: 0, z: 0 }, DIRECTIONS.right),
+    makeCycle("p2", COLORS.p2, { x: 9, y: 0, z: 0 }, DIRECTIONS.left)
   ];
   players.forEach((player) => occupied.add(positionKey(player.position)));
   updateCycleMeshes();
-}
-
-function cameraUpFor(direction) {
-  if (Math.abs(direction.y) === 1) {
-    return new THREE.Vector3(0, 0, direction.y > 0 ? 1 : -1);
-  }
-  return new THREE.Vector3(0, 1, 0);
 }
 
 function createTrailSegment(player, from, to) {
@@ -255,7 +270,7 @@ function createTrailSegment(player, from, to) {
   const end = gridToWorld(to);
   const midpoint = start.clone().add(end).multiplyScalar(0.5);
   const length = start.distanceTo(end) + 0.16;
-  const geometry = new THREE.BoxGeometry(0.34, 0.34, length);
+  const geometry = new THREE.BoxGeometry(0.28, WALL_HEIGHT, length);
   const material = new THREE.MeshStandardMaterial({
     color: player.colorSet.trail,
     emissive: player.colorSet.head,
@@ -266,6 +281,7 @@ function createTrailSegment(player, from, to) {
   });
   const segment = new THREE.Mesh(geometry, material);
   segment.position.copy(midpoint);
+  segment.position.y = WALL_HEIGHT / 2;
   segment.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), end.clone().sub(start).normalize());
   trailGroup.add(segment);
 }
@@ -273,8 +289,21 @@ function createTrailSegment(player, from, to) {
 function updateCycleMeshes() {
   players.forEach((player) => {
     const target = gridToWorld(player.position);
-    player.mesh.position.copy(target);
-    player.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), player.direction.clone().normalize());
+    player.renderPosition.copy(target);
+    player.renderDirection.copy(player.direction);
+    player.mesh.position.copy(player.renderPosition);
+    player.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), player.renderDirection.clone().normalize());
+    player.mesh.visible = player.alive;
+  });
+}
+
+function updateCycleVisuals() {
+  players.forEach((player) => {
+    const target = gridToWorld(player.position);
+    player.renderPosition.lerp(target, 0.34);
+    player.renderDirection.lerp(player.direction, 0.42).normalize();
+    player.mesh.position.copy(player.renderPosition);
+    player.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), player.renderDirection.clone().normalize());
     player.mesh.visible = player.alive;
   });
 }
@@ -294,16 +323,12 @@ function directionFromKey(event) {
   const p1Map = {
     d: DIRECTIONS.right,
     a: DIRECTIONS.left,
-    e: DIRECTIONS.up,
-    q: DIRECTIONS.down,
     w: DIRECTIONS.forward,
     s: DIRECTIONS.back
   };
   const p2Map = {
     arrowright: DIRECTIONS.right,
     arrowleft: DIRECTIONS.left,
-    p: DIRECTIONS.up,
-    o: DIRECTIONS.down,
     arrowup: DIRECTIONS.forward,
     arrowdown: DIRECTIONS.back
   };
@@ -363,7 +388,7 @@ function openSpaceScore(start, direction) {
     });
   }
   const player = players[0];
-  const distanceToPlayer = Math.abs(start.x - player.position.x) + Math.abs(start.y - player.position.y) + Math.abs(start.z - player.position.z);
+  const distanceToPlayer = Math.abs(start.x - player.position.x) + Math.abs(start.z - player.position.z);
   return score - distanceToPlayer * 0.16;
 }
 
@@ -407,8 +432,8 @@ function stepSimulation() {
     if (crashed.has(player.id)) {
       player.alive = false;
     }
+    player.mesh.visible = player.alive;
   });
-  updateCycleMeshes();
 
   if (crashed.size > 0) {
     endRound(crashed);
@@ -441,7 +466,7 @@ function endRound(crashed) {
   showPanel(`
     <p class="eyebrow">ROUND COMPLETE</p>
     <h1 class="${className}">${title}</h1>
-    <p class="lead">The final wall layout stays live in the cube. Restart to clear the arena.</p>
+    <p class="lead">The final wall layout stays live on the board. Restart to clear the arena.</p>
     <div class="button-row">
       <button id="restartButton" class="primary-button" type="button">Restart</button>
     </div>
@@ -470,7 +495,7 @@ function startSetup() {
   showPanel(`
     <p class="eyebrow">LINK SETUP</p>
     <h1><span>PLAYER</span> 2</h1>
-    <p class="lead">Choose a second rider. Human uses keyboard controls; bot reads the 3D grid and turns before impact.</p>
+    <p class="lead">Choose a second rider. Human uses keyboard controls; bot reads the ground grid and turns before impact.</p>
     <div class="button-row">
       <button id="humanButton" class="choice-button" type="button">Human</button>
       <button id="botButton" class="choice-button orange-choice" type="button">Bot</button>
@@ -492,7 +517,7 @@ function showDifficulty() {
   showPanel(`
     <p class="eyebrow">BOT PROGRAM</p>
     <h1><span>AI</span> LEVEL</h1>
-    <p class="lead">Easy picks any clear lane. Hard estimates open space in all six directions and leaves itself a small error chance.</p>
+    <p class="lead">Easy picks any clear lane. Hard estimates open floor space and leaves itself a small error chance.</p>
     <div class="button-row">
       <button id="easyButton" class="choice-button" type="button">Easy</button>
       <button id="hardButton" class="choice-button orange-choice" type="button">Hard</button>
@@ -511,15 +536,15 @@ function showDifficulty() {
 function showControls() {
   playSound("menu");
   const p2Text = opponentMode === "human"
-    ? "Arrows steer horizontal/depth turns. O descends. P climbs."
-    : "Bot steers all axes automatically at each tick.";
+    ? "Arrow keys steer on the same ground as Player 1."
+    : "Bot steers on the same ground automatically at each tick.";
   showPanel(`
     <p class="eyebrow">CONTROL MAP</p>
-    <h1><span>6 AXIS</span> TURN</h1>
+    <h1><span>GROUND</span> GRID</h1>
     <div class="control-grid">
       <div class="control-card">
         <strong>Player 1</strong>
-        <span>W forward, S back, A left, D right, Q down, E up.</span>
+        <span>W forward, S back, A left, D right.</span>
       </div>
       <div class="control-card">
         <strong>Player 2</strong>
@@ -600,9 +625,9 @@ function updateOverviewCamera() {
 function updateRiderCamera(player, camera) {
   const index = player.id === "p1" ? 0 : 1;
   const cameraTarget = riderCameraTargets[index];
-  const forward = player.direction.clone().normalize();
-  const up = cameraUpFor(forward);
-  const position = gridToWorld(player.position);
+  const forward = player.renderDirection.clone().normalize();
+  const up = new THREE.Vector3(0, 1, 0);
+  const position = player.renderPosition.clone();
   const desiredEye = position.clone()
     .add(forward.clone().multiplyScalar(-CHASE_DISTANCE))
     .add(up.clone().multiplyScalar(CHASE_HEIGHT));
@@ -668,6 +693,7 @@ function animate(now) {
     }
   }
 
+  updateCycleVisuals();
   renderScene();
 }
 
