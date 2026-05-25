@@ -101,9 +101,18 @@ button {
 }
 
 .three-view .split-divider {
-  background:
-    linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, 0.82) 50%, transparent calc(50% + 1px)),
-    linear-gradient(transparent calc(50% - 1px), rgba(255, 255, 255, 0.56) 50%, transparent calc(50% + 1px));
+  background: linear-gradient(transparent calc(50% - 1px), rgba(255, 255, 255, 0.56) 50%, transparent calc(50% + 1px));
+}
+
+.three-view .split-divider::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 50%;
+  left: 50%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 0 22px rgba(0, 255, 255, 0.44), 0 0 22px rgba(255, 153, 0, 0.44);
 }
 
 .single-view .viewport-labels,
