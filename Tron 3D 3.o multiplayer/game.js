@@ -1823,15 +1823,15 @@ function renderScene() {
       renderViewport(riderCameras[0], 0, 0, leftWidth, height);
       renderViewport(riderCameras[1], leftWidth, 0, rightWidth, height);
     } else {
-      const topHeight = Math.floor(height / 2);
-      const bottomHeight = height - topHeight;
-      const topWidth = Math.floor(width / 2);
+      const firstWidth = Math.floor(width / 3);
+      const secondWidth = Math.floor(width / 3);
+      const thirdWidth = width - firstWidth - secondWidth;
       updateRiderCamera(humanPlayers[0], riderCameras[0]);
       updateRiderCamera(humanPlayers[1], riderCameras[1]);
       updateRiderCamera(humanPlayers[2], riderCameras[2]);
-      renderViewport(riderCameras[0], 0, topHeight, topWidth, bottomHeight);
-      renderViewport(riderCameras[1], topWidth, topHeight, width - topWidth, bottomHeight);
-      renderViewport(riderCameras[2], 0, 0, width, topHeight);
+      renderViewport(riderCameras[0], 0, 0, firstWidth, height);
+      renderViewport(riderCameras[1], firstWidth, 0, secondWidth, height);
+      renderViewport(riderCameras[2], firstWidth + secondWidth, 0, thirdWidth, height);
     }
   } else {
     updateOverviewCamera();
