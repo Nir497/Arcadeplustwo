@@ -1540,7 +1540,7 @@ function submitGameOverScore() {
   }
 
   submittedScore = Boolean(
-    window.ArcadeHighScores?.promptAndSubmit("tron-3d", Math.max(0, ...Object.values(scores)))
+    window.ArcadeHighScores?.promptAndSubmit("tron-3d-3", Math.max(0, ...Object.values(scores)))
   );
 }
 

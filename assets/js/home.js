@@ -9,6 +9,7 @@ const GAMES = [
   { id: "tron-2", label: "Tron 2.0", color: "cyan" },
   { id: "tron-3", label: "Tron 3.o", color: "yellow" },
   { id: "tron-3d", label: "Tron 3D", color: "green" },
+  { id: "tron-3d-3", label: "Tron 3D 3.o", color: "pink" },
 ];
 
 const highScoresView = document.getElementById("highScoresView");
