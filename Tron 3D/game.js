@@ -1,7 +1,8 @@
 import * as THREE from "./assets/js/three.module.js";
 
-const ARENA_SIZE = 45;
+const ARENA_SIZE = 75;
 const HALF = Math.floor(ARENA_SIZE / 2);
+const START_OFFSET = Math.floor(HALF * 0.62);
 const CELL_SIZE = 1.2;
 const TICK_MS = 95;
 const RIDER_FOV = 96;
@@ -60,12 +61,12 @@ const devLogEndpoint = "/__movement-log";
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
-scene.fog = new THREE.FogExp2(0x02080c, 0.022);
+scene.fog = new THREE.FogExp2(0x02080c, 0.012);
 
-const overviewCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 180);
+const overviewCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 260);
 const riderCameras = [
-  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 150),
-  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 150)
+  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 220),
+  new THREE.PerspectiveCamera(RIDER_FOV, window.innerWidth / 2 / window.innerHeight, 0.06, 220)
 ];
 const riderCameraTargets = [
   {
@@ -350,8 +351,8 @@ function createArena() {
   const starMaterial = new THREE.PointsMaterial({ color: 0x8fdfff, size: 0.035, transparent: true, opacity: 0.45 });
   const starGeometry = new THREE.BufferGeometry();
   const starPositions = [];
-  for (let i = 0; i < 420; i += 1) {
-    starPositions.push((Math.random() - 0.5) * 120, Math.random() * 60 + 16, (Math.random() - 0.5) * 120);
+  for (let i = 0; i < 700; i += 1) {
+    starPositions.push((Math.random() - 0.5) * 190, Math.random() * 72 + 16, (Math.random() - 0.5) * 190);
   }
   starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
   scene.add(new THREE.Points(starGeometry, starMaterial));
@@ -587,8 +588,8 @@ function resetRound() {
   trailCells = new Map();
   movementTick = 0;
   players = [
-    makeCycle("p1", COLORS.p1, { x: -14, y: 0, z: 0 }, DIRECTIONS.right),
-    makeCycle("p2", COLORS.p2, { x: 14, y: 0, z: 0 }, DIRECTIONS.left)
+    makeCycle("p1", COLORS.p1, { x: -START_OFFSET, y: 0, z: 0 }, DIRECTIONS.right),
+    makeCycle("p2", COLORS.p2, { x: START_OFFSET, y: 0, z: 0 }, DIRECTIONS.left)
   ];
   players.forEach((player) => {
     const key = positionKey(player.position);
@@ -1540,7 +1541,7 @@ function updateOverviewCamera() {
   const p1 = players?.[0]?.mesh.position || new THREE.Vector3();
   const p2 = players?.[1]?.mesh.position || new THREE.Vector3();
   const center = p1.clone().add(p2).multiplyScalar(0.5);
-  const offset = new THREE.Vector3(24, 22, 30);
+  const offset = new THREE.Vector3(42, 38, 52);
   const targetPosition = center.clone().add(offset);
   overviewCamera.position.lerp(targetPosition, 0.075);
   overviewCamera.lookAt(center);
