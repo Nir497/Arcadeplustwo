@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arcade+</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="modal-open">
+    <main class="arcade-shell">
+      <div class="crt-glow" aria-hidden="true"></div>
+
+      <section
+        class="upgrade-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="upgradeTitle"
+        aria-describedby="upgradeCopy"
+      >
+        <div class="upgrade-backdrop" aria-hidden="true"></div>
+        <div class="upgrade-view">
+          <p class="upgrade-kicker">Upgrade detected</p>
+          <h1 id="upgradeTitle">Arcade+ moved</h1>
+          <p id="upgradeCopy" class="upgrade-copy">
+            There has been an upgrade, and this version is no longer supported.
+          </p>
+          <a class="upgrade-button" href="https://arcadeplus.nirtech.org">Go New!</a>
+        </div>
+      </section>
+
+      <section id="launcherView" class="launcher-view" data-launcher-view="home" inert aria-hidden="true">
+        <header class="hero">
+          <p class="kicker">ARCADE+</p>
+          <h1>SELECT YOUR GAME</h1>
+        </header>
+
+        <section class="game-grid" aria-label="Game launcher">
+          <a class="game-card card-green" href="snake/index.html">
+            <img src="assets/images/snake.svg" alt="" class="game-icon" onerror="this.hidden=true" />
+            <span class="game-title">Snake</span>
+            <span class="game-copy">Eat. Grow. Survive.</span>
+          </a>
+
+          <a class="game-card card-cyan" href="Pong/index.html">
+            <img src="assets/images/pong.svg" alt="" class="game-icon" onerror="this.hidden=true" />
+            <span class="game-title">Pong</span>
+            <span class="game-copy">2P or vs Bot</span>
+          </a>
+
+          <a class="game-card card-pink" href="Breaker/index.html">
+            <img src="assets/images/breaker.svg" alt="" class="game-icon" onerror="this.hidden=true" />
+            <span class="game-title">Block Breaker</span>
+            <span class="game-copy">Smash all the blocks.</span>
+          </a>
+
+          <a class="game-card card-yellow" href="Space_invaders/index.html">
+            <img src="assets/images/space-invaders.svg" alt="" class="game-icon" onerror="this.hidden=true" />
+            <span class="game-title">Space Invaders</span>
+            <span class="game-copy">Defend Earth.</span>
+          </a>
+
+          <div class="game-card game-card-disabled card-orange" aria-disabled="true">
+            <span class="development-badge">Still in development</span>
+            <img src="assets/images/pacman.svg" alt="" class="game-icon" onerror="this.hidden=true" />
+            <span class="game-title">Pacman</span>
+            <span class="game-copy">Chomp. Dodge. Score.</span>
+          </div>
+
+          <a class="game-card card-blue" href="Tetris/index.html">
+            <img src="assets/images/tetris.svg" alt="" class="game-icon" onerror="this.hidden=true" />
+            <span class="game-title">Tetris</span>
+            <span class="game-copy">Stack clean lines.</span>
+          </a>
+
+          <a class="game-card card-red" href="tron.html">
+            <img src="assets/images/tron.svg" alt="" class="game-icon" onerror="this.hidden=true" />
+            <span class="game-title">Tron</span>
+            <span class="game-copy">Open the grid folder.</span>
+          </a>
+        </section>
+
+        <button class="high-scores-button" id="highScoresButton" type="button">
+          <span>High Scores</span>
+          <span class="button-development-tag">In development</span>
+        </button>
+        <p class="coin-copy">INSERT COIN TO CONTINUE</p>
+      </section>
+
+      <section
+        id="highScoresView"
+        class="scores-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="scoresTitle"
+        hidden
+      >
+        <div class="scores-backdrop" id="scoresBackdrop"></div>
+        <div class="scores-view">
+          <header class="scores-header">
+            <h1 id="scoresTitle">HIGH SCORES</h1>
+            <p class="scores-development-note">Still in development</p>
+          </header>
+          <nav class="score-tabs" id="scoreTabs" aria-label="High score games"></nav>
+          <ol class="score-list" id="scoreList"></ol>
+          <p class="score-status" id="scoreStatus" aria-live="polite"></p>
+          <button class="back-button" id="backButton" type="button">← Back</button>
+        </div>
+      </section>
+    </main>
+    <script src="assets/js/high-scores.js"></script>
+    <script src="assets/js/home.js"></script>
+  </body>
+</html>
