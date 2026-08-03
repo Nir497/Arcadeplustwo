@@ -465,7 +465,7 @@
 
       .wheel-item[data-position="-3"],
       .wheel-item[data-position="3"] {
-        z-index: 6;
+        z-index: 1;
         opacity: 0.12;
         pointer-events: none;
         transform: translateX(calc(var(--offset) * 54px)) translateY(96px) scale(0.54);
@@ -473,21 +473,21 @@
 
       .wheel-item[data-position="-2"],
       .wheel-item[data-position="2"] {
-        z-index: 6;
+        z-index: 2;
         opacity: 0.22;
         transform: translateX(calc(var(--offset) * 170px)) translateY(160px) scale(0.58);
       }
 
       .wheel-item[data-position="-1"],
       .wheel-item[data-position="1"] {
-        z-index: 7;
+        z-index: 3;
         opacity: 0.55;
         transform: translateX(calc(var(--offset) * 270px)) translateY(96px) scale(0.74);
       }
 
       .wheel-item[data-position="0"] {
         inset: 0;
-        z-index: 5;
+        z-index: 8;
         display: grid;
         width: auto;
         min-height: 0;
