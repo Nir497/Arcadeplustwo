@@ -333,28 +333,24 @@
       }
 
       .game-launcher {
-        display: grid;
-        grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
-        gap: clamp(16px, 3vw, 24px);
-        align-items: stretch;
         margin-top: 18px;
       }
 
-      .wheel-panel,
-      .detail-panel {
+      .wheel-panel {
+        position: relative;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: clamp(620px, 62vw, 780px);
         border: 1px solid var(--line);
         border-radius: var(--radius);
-        background: var(--surface);
+        padding: 18px;
+        background:
+          linear-gradient(135deg, rgba(86, 217, 255, 0.1), transparent 42%),
+          linear-gradient(225deg, rgba(255, 95, 210, 0.08), transparent 46%),
+          var(--surface);
         box-shadow:
           inset 0 0 0 1px rgba(255, 255, 255, 0.04),
           0 22px 60px rgba(0, 0, 0, 0.24);
-      }
-
-      .wheel-panel {
-        display: grid;
-        grid-template-rows: auto 1fr auto;
-        min-height: 520px;
-        padding: 18px;
         overflow: hidden;
       }
 
@@ -413,7 +409,7 @@
       .game-wheel {
         position: relative;
         display: grid;
-        min-height: 360px;
+        min-height: clamp(500px, 54vw, 640px);
         place-items: center;
         margin: 20px 0;
         perspective: 900px;
@@ -421,7 +417,7 @@
 
       .game-wheel::before {
         position: absolute;
-        width: min(82%, 290px);
+        width: min(82%, 680px);
         aspect-ratio: 1;
         border: 1px solid rgba(86, 217, 255, 0.16);
         border-radius: 50%;
@@ -455,9 +451,12 @@
         cursor: pointer;
         opacity: 0;
         transform: translateX(0) translateY(92px) scale(0.62);
+        overflow: hidden;
         transition:
           opacity 220ms ease,
           transform 220ms ease,
+          width 220ms ease,
+          min-height 220ms ease,
           border-color 160ms ease,
           box-shadow 160ms ease;
       }
@@ -471,21 +470,29 @@
 
       .wheel-item[data-position="-2"],
       .wheel-item[data-position="2"] {
-        opacity: 0.28;
-        transform: translateX(calc(var(--offset) * 78px)) translateY(70px) scale(0.68);
+        z-index: 1;
+        opacity: 0.22;
+        transform: translateX(calc(var(--offset) * 150px)) translateY(130px) scale(0.58);
       }
 
       .wheel-item[data-position="-1"],
       .wheel-item[data-position="1"] {
-        opacity: 0.68;
-        transform: translateX(calc(var(--offset) * 96px)) translateY(34px) scale(0.82);
+        z-index: 2;
+        opacity: 0.55;
+        transform: translateX(calc(var(--offset) * 240px)) translateY(72px) scale(0.74);
       }
 
       .wheel-item[data-position="0"] {
         z-index: 5;
+        display: grid;
+        width: min(100%, 860px);
+        min-height: clamp(380px, 42vw, 520px);
+        grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.1fr);
+        place-items: stretch;
         border-color: color-mix(in srgb, var(--accent) 60%, white 8%);
         opacity: 1;
         transform: translateX(0) translateY(-16px) scale(1);
+        text-align: left;
         box-shadow:
           0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent),
           0 24px 68px rgba(0, 0, 0, 0.36),
@@ -495,6 +502,48 @@
       .wheel-item:focus-visible {
         outline: 2px solid var(--cyan);
         outline-offset: 4px;
+      }
+
+      .wheel-preview {
+        position: relative;
+        display: grid;
+        place-items: center;
+        gap: 12px;
+        min-height: 100%;
+        padding: 18px;
+        text-align: center;
+      }
+
+      .wheel-item[data-position="0"] .wheel-preview {
+        border-right: 1px solid var(--line);
+        background:
+          linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent), rgba(255, 255, 255, 0.035)),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 18px),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 18px),
+          #111722;
+      }
+
+      .wheel-item[data-position="0"] .wheel-preview::before {
+        position: absolute;
+        inset: 22px;
+        border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+        border-radius: var(--radius);
+        content: "";
+      }
+
+      .wheel-item[data-position="0"] .wheel-preview::after {
+        position: absolute;
+        inset: auto 22px 22px;
+        height: 74px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        filter: blur(28px);
+        content: "";
+      }
+
+      .wheel-preview > * {
+        position: relative;
+        z-index: 1;
       }
 
       .game-icon-wrap {
@@ -524,6 +573,16 @@
         height: 46px;
       }
 
+      .wheel-item[data-position="0"] .game-icon-wrap {
+        width: clamp(112px, 15vw, 158px);
+        height: clamp(112px, 15vw, 158px);
+      }
+
+      .wheel-item[data-position="0"] .game-icon {
+        width: clamp(72px, 10vw, 104px);
+        height: clamp(72px, 10vw, 104px);
+      }
+
       .tag {
         display: inline-flex;
         max-width: 128px;
@@ -550,7 +609,7 @@
         line-height: 1.05;
       }
 
-      .wheel-item span:last-child {
+      .preview-label {
         display: block;
         margin-top: 8px;
         color: color-mix(in srgb, var(--accent) 76%, white);
@@ -558,6 +617,99 @@
         font-weight: 900;
         letter-spacing: 0.08em;
         text-transform: uppercase;
+      }
+
+      .preview-note {
+        display: none;
+      }
+
+      .wheel-item[data-position="0"] .preview-note {
+        display: block;
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .wheel-info {
+        display: none;
+      }
+
+      .wheel-item[data-position="0"] .wheel-info {
+        display: grid;
+        align-content: center;
+        padding: clamp(22px, 4vw, 38px);
+      }
+
+      .wheel-item[data-position="0"] .wheel-info .tag {
+        width: fit-content;
+        margin-bottom: 14px;
+      }
+
+      .wheel-item[data-position="0"] .wheel-info h3 {
+        margin: 0;
+        color: var(--text);
+        font-size: clamp(2.2rem, 5vw, 4.7rem);
+        line-height: 0.92;
+        letter-spacing: 0;
+      }
+
+      .wheel-item[data-position="0"] .wheel-info p {
+        margin: 18px 0 0;
+        color: #d8e0ec;
+        font-size: clamp(1rem, 1.7vw, 1.15rem);
+        line-height: 1.52;
+      }
+
+      .wheel-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 26px;
+      }
+
+      .wheel-stat {
+        min-height: 74px;
+        border: 1px solid rgba(255, 255, 255, 0.075);
+        border-radius: var(--radius);
+        padding: 11px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .wheel-stat strong,
+      .wheel-stat span {
+        display: block;
+      }
+
+      .wheel-stat strong {
+        color: var(--text);
+        font-size: 0.96rem;
+        line-height: 1.1;
+      }
+
+      .wheel-stat span {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 0.68rem;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .wheel-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .wheel-actions .action[aria-disabled="true"] {
+        color: rgba(255, 255, 255, 0.48);
+        background: rgba(255, 255, 255, 0.045);
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: none;
+        pointer-events: none;
       }
 
       .wheel-progress {
@@ -581,162 +733,6 @@
         border-radius: 999px;
         background: var(--cyan);
         box-shadow: 0 0 16px rgba(86, 217, 255, 0.5);
-      }
-
-      .detail-panel {
-        --accent: var(--cyan);
-        display: grid;
-        grid-template-columns: minmax(240px, 0.92fr) minmax(0, 1.08fr);
-        gap: 0;
-        min-height: 520px;
-        overflow: hidden;
-      }
-
-      .screenshot-placeholder {
-        position: relative;
-        display: grid;
-        min-height: 100%;
-        place-items: center;
-        border-right: 1px solid var(--line);
-        background:
-          linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent), rgba(255, 255, 255, 0.035)),
-          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 18px),
-          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 18px),
-          #111722;
-        overflow: hidden;
-      }
-
-      .screenshot-placeholder::before {
-        position: absolute;
-        inset: 22px;
-        border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
-        border-radius: var(--radius);
-        content: "";
-      }
-
-      .screenshot-placeholder::after {
-        position: absolute;
-        inset: auto 20px 20px;
-        height: 72px;
-        border-radius: 50%;
-        background: color-mix(in srgb, var(--accent) 18%, transparent);
-        filter: blur(28px);
-        content: "";
-      }
-
-      .screenshot-inner {
-        position: relative;
-        z-index: 1;
-        display: grid;
-        gap: 16px;
-        place-items: center;
-        padding: 28px;
-        text-align: center;
-      }
-
-      .screenshot-inner .game-icon-wrap {
-        width: 108px;
-        height: 108px;
-        background: color-mix(in srgb, var(--accent) 16%, transparent);
-      }
-
-      .screenshot-inner .game-icon {
-        width: 72px;
-        height: 72px;
-      }
-
-      .screenshot-inner strong {
-        max-width: 14rem;
-        color: color-mix(in srgb, var(--accent) 72%, white);
-        font-size: clamp(1.3rem, 3vw, 2rem);
-        line-height: 1;
-      }
-
-      .screenshot-inner span {
-        color: var(--muted);
-        font-size: 0.72rem;
-        font-weight: 900;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-
-      .game-details {
-        display: grid;
-        align-content: center;
-        padding: clamp(22px, 4vw, 36px);
-      }
-
-      .detail-label {
-        color: color-mix(in srgb, var(--accent) 74%, white);
-        font-size: 0.76rem;
-        font-weight: 900;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-      }
-
-      .game-details h3 {
-        margin: 12px 0 0;
-        color: var(--text);
-        font-size: clamp(2.2rem, 5vw, 4.6rem);
-        line-height: 0.92;
-        letter-spacing: 0;
-      }
-
-      .game-details p {
-        margin: 18px 0 0;
-        color: #d8e0ec;
-        font-size: clamp(1rem, 1.7vw, 1.15rem);
-        line-height: 1.52;
-      }
-
-      .detail-meta {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-        margin-top: 26px;
-      }
-
-      .detail-stat {
-        min-height: 74px;
-        border: 1px solid rgba(255, 255, 255, 0.075);
-        border-radius: var(--radius);
-        padding: 11px;
-        background: rgba(255, 255, 255, 0.04);
-      }
-
-      .detail-stat strong,
-      .detail-stat span {
-        display: block;
-      }
-
-      .detail-stat strong {
-        color: var(--text);
-        font-size: 0.96rem;
-        line-height: 1.1;
-      }
-
-      .detail-stat span {
-        margin-top: 8px;
-        color: var(--muted);
-        font-size: 0.68rem;
-        font-weight: 900;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-
-      .detail-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 28px;
-      }
-
-      .detail-actions .action[aria-disabled="true"] {
-        color: rgba(255, 255, 255, 0.48);
-        background: rgba(255, 255, 255, 0.045);
-        border-color: rgba(255, 255, 255, 0.1);
-        box-shadow: none;
-        pointer-events: none;
       }
 
       .accent-green {
@@ -786,15 +782,8 @@
           grid-template-columns: 1fr;
         }
 
-        .game-launcher,
-        .detail-panel {
-          grid-template-columns: 1fr;
-        }
-
-        .screenshot-placeholder {
-          min-height: 300px;
-          border-right: 0;
-          border-bottom: 1px solid var(--line);
+        .wheel-item[data-position="0"] {
+          width: min(100%, 760px);
         }
       }
 
@@ -823,7 +812,7 @@
         }
 
         .stat-grid,
-        .detail-meta {
+        .wheel-meta {
           grid-template-columns: 1fr;
         }
 
@@ -831,29 +820,40 @@
           min-height: 310px;
         }
 
-        .wheel-panel,
-        .detail-panel {
-          min-height: auto;
+        .wheel-panel {
+          min-height: 700px;
         }
 
         .game-wheel {
-          min-height: 330px;
+          min-height: 580px;
         }
 
         .wheel-item {
           width: min(72vw, 210px);
         }
 
+        .wheel-item[data-position="0"] {
+          width: min(100%, 520px);
+          min-height: 520px;
+          grid-template-columns: 1fr;
+        }
+
+        .wheel-item[data-position="0"] .wheel-preview {
+          min-height: 220px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
         .wheel-item[data-position="-2"],
         .wheel-item[data-position="2"] {
           opacity: 0.18;
-          transform: translateX(calc(var(--offset) * 48px)) translateY(72px) scale(0.62);
+          transform: translateX(calc(var(--offset) * 44px)) translateY(132px) scale(0.56);
         }
 
         .wheel-item[data-position="-1"],
         .wheel-item[data-position="1"] {
           opacity: 0.58;
-          transform: translateX(calc(var(--offset) * 58px)) translateY(38px) scale(0.76);
+          transform: translateX(calc(var(--offset) * 58px)) translateY(88px) scale(0.7);
         }
       }
 
@@ -959,8 +959,8 @@
           <div class="wheel-panel">
             <div class="wheel-controls">
               <div class="wheel-title">
-                <strong>Game Wheel</strong>
-                <span>Scroll, tap, or use arrows to rotate the library.</span>
+                <strong>Game Library</strong>
+                <span>Scroll, tap, or use arrows to rotate the full-screen selector.</span>
               </div>
               <div class="wheel-buttons">
                 <button class="wheel-button" id="prevGame" type="button" aria-label="Previous game">&lsaquo;</button>
@@ -969,105 +969,247 @@
             </div>
 
             <div class="game-wheel" id="gameWheel" tabindex="0" aria-label="Game scroll wheel">
-              <button class="wheel-item accent-green" type="button" data-game="snake">
-                <span class="game-icon-wrap">
-                  <img class="game-icon" src="../assets/images/snake.svg" alt="" />
-                </span>
-                <strong>Snake</strong>
-                <span>Classic</span>
-              </button>
+              <article class="wheel-item accent-green" role="button" tabindex="0" data-game="snake">
+                <div class="wheel-preview">
+                  <span class="game-icon-wrap">
+                    <img class="game-icon" src="../assets/images/snake.svg" alt="" />
+                  </span>
+                  <strong>Snake</strong>
+                  <span class="preview-label">Classic</span>
+                  <span class="preview-note">Screenshot placeholder</span>
+                </div>
+                <div class="wheel-info">
+                  <span class="tag">Classic</span>
+                  <h3>Snake</h3>
+                  <p>Eat, grow, and survive the board without crossing your own trail.</p>
+                  <div class="wheel-meta" aria-label="Snake facts">
+                    <div class="wheel-stat">
+                      <strong>Solo</strong>
+                      <span>Players</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Quick Run</strong>
+                      <span>Mode</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Ready</strong>
+                      <span>Status</span>
+                    </div>
+                  </div>
+                  <div class="wheel-actions">
+                    <a class="action primary launch-link" href="../snake/index.html">Launch Game</a>
+                    <a class="action" href="../index.html">High Scores</a>
+                  </div>
+                </div>
+              </article>
 
-              <button class="wheel-item accent-cyan" type="button" data-game="pong">
-                <span class="game-icon-wrap">
-                  <img class="game-icon" src="../assets/images/pong.svg" alt="" />
-                </span>
-                <strong>Pong</strong>
-                <span>Versus</span>
-              </button>
+              <article class="wheel-item accent-cyan" role="button" tabindex="0" data-game="pong">
+                <div class="wheel-preview">
+                  <span class="game-icon-wrap">
+                    <img class="game-icon" src="../assets/images/pong.svg" alt="" />
+                  </span>
+                  <strong>Pong</strong>
+                  <span class="preview-label">Versus</span>
+                  <span class="preview-note">Screenshot placeholder</span>
+                </div>
+                <div class="wheel-info">
+                  <span class="tag">Versus</span>
+                  <h3>Pong</h3>
+                  <p>Sharp paddle duels for two players or one player against the bot.</p>
+                  <div class="wheel-meta" aria-label="Pong facts">
+                    <div class="wheel-stat">
+                      <strong>1-2P</strong>
+                      <span>Players</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Bot Mode</strong>
+                      <span>Mode</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Ready</strong>
+                      <span>Status</span>
+                    </div>
+                  </div>
+                  <div class="wheel-actions">
+                    <a class="action primary launch-link" href="../Pong/index.html">Launch Game</a>
+                    <a class="action" href="../index.html">High Scores</a>
+                  </div>
+                </div>
+              </article>
 
-              <button class="wheel-item accent-pink" type="button" data-game="breaker">
-                <span class="game-icon-wrap">
-                  <img class="game-icon" src="../assets/images/breaker.svg" alt="" />
-                </span>
-                <strong>Block Breaker</strong>
-                <span>Action</span>
-              </button>
+              <article class="wheel-item accent-pink" role="button" tabindex="0" data-game="breaker">
+                <div class="wheel-preview">
+                  <span class="game-icon-wrap">
+                    <img class="game-icon" src="../assets/images/breaker.svg" alt="" />
+                  </span>
+                  <strong>Block Breaker</strong>
+                  <span class="preview-label">Action</span>
+                  <span class="preview-note">Screenshot placeholder</span>
+                </div>
+                <div class="wheel-info">
+                  <span class="tag">Action</span>
+                  <h3>Block Breaker</h3>
+                  <p>Clear brick patterns, chase powerups, and keep the ball alive.</p>
+                  <div class="wheel-meta" aria-label="Block Breaker facts">
+                    <div class="wheel-stat">
+                      <strong>Solo</strong>
+                      <span>Players</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Score Chase</strong>
+                      <span>Mode</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Ready</strong>
+                      <span>Status</span>
+                    </div>
+                  </div>
+                  <div class="wheel-actions">
+                    <a class="action primary launch-link" href="../Breaker/index.html">Launch Game</a>
+                    <a class="action" href="../index.html">High Scores</a>
+                  </div>
+                </div>
+              </article>
 
-              <button class="wheel-item accent-amber" type="button" data-game="spaceInvaders">
-                <span class="game-icon-wrap">
-                  <img class="game-icon" src="../assets/images/space-invaders.svg" alt="" />
-                </span>
-                <strong>Space Invaders</strong>
-                <span>Shooter</span>
-              </button>
+              <article class="wheel-item accent-amber" role="button" tabindex="0" data-game="spaceInvaders">
+                <div class="wheel-preview">
+                  <span class="game-icon-wrap">
+                    <img class="game-icon" src="../assets/images/space-invaders.svg" alt="" />
+                  </span>
+                  <strong>Space Invaders</strong>
+                  <span class="preview-label">Shooter</span>
+                  <span class="preview-note">Screenshot placeholder</span>
+                </div>
+                <div class="wheel-info">
+                  <span class="tag">Shooter</span>
+                  <h3>Space Invaders</h3>
+                  <p>Defend the line, time your shots, and hold back each wave.</p>
+                  <div class="wheel-meta" aria-label="Space Invaders facts">
+                    <div class="wheel-stat">
+                      <strong>Solo</strong>
+                      <span>Players</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Waves</strong>
+                      <span>Mode</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Ready</strong>
+                      <span>Status</span>
+                    </div>
+                  </div>
+                  <div class="wheel-actions">
+                    <a class="action primary launch-link" href="../Space_invaders/index.html">Launch Game</a>
+                    <a class="action" href="../index.html">High Scores</a>
+                  </div>
+                </div>
+              </article>
 
-              <button class="wheel-item accent-red" type="button" data-game="pacman">
-                <span class="game-icon-wrap">
-                  <img class="game-icon" src="../assets/images/pacman.svg" alt="" />
-                </span>
-                <strong>Pacman</strong>
-                <span>In Dev</span>
-              </button>
+              <article class="wheel-item accent-red" role="button" tabindex="0" data-game="pacman">
+                <div class="wheel-preview">
+                  <span class="game-icon-wrap">
+                    <img class="game-icon" src="../assets/images/pacman.svg" alt="" />
+                  </span>
+                  <strong>Pacman</strong>
+                  <span class="preview-label">In Dev</span>
+                  <span class="preview-note">Screenshot placeholder</span>
+                </div>
+                <div class="wheel-info">
+                  <span class="tag">In Development</span>
+                  <h3>Pacman</h3>
+                  <p>Chomp through the maze while staying ahead of the ghosts.</p>
+                  <div class="wheel-meta" aria-label="Pacman facts">
+                    <div class="wheel-stat">
+                      <strong>Solo</strong>
+                      <span>Players</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Maze</strong>
+                      <span>Mode</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Locked</strong>
+                      <span>Status</span>
+                    </div>
+                  </div>
+                  <div class="wheel-actions">
+                    <a class="action primary launch-link" aria-disabled="true">Coming Soon</a>
+                    <a class="action" href="../index.html">High Scores</a>
+                  </div>
+                </div>
+              </article>
 
-              <button class="wheel-item accent-violet" type="button" data-game="tetris">
-                <span class="game-icon-wrap">
-                  <img class="game-icon" src="../assets/images/tetris.svg" alt="" />
-                </span>
-                <strong>Tetris</strong>
-                <span>Puzzle</span>
-              </button>
+              <article class="wheel-item accent-violet" role="button" tabindex="0" data-game="tetris">
+                <div class="wheel-preview">
+                  <span class="game-icon-wrap">
+                    <img class="game-icon" src="../assets/images/tetris.svg" alt="" />
+                  </span>
+                  <strong>Tetris</strong>
+                  <span class="preview-label">Puzzle</span>
+                  <span class="preview-note">Screenshot placeholder</span>
+                </div>
+                <div class="wheel-info">
+                  <span class="tag">Puzzle</span>
+                  <h3>Tetris</h3>
+                  <p>Stack clean lines, survive rising speed, and push for a new best.</p>
+                  <div class="wheel-meta" aria-label="Tetris facts">
+                    <div class="wheel-stat">
+                      <strong>Solo</strong>
+                      <span>Players</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Levels</strong>
+                      <span>Mode</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Ready</strong>
+                      <span>Status</span>
+                    </div>
+                  </div>
+                  <div class="wheel-actions">
+                    <a class="action primary launch-link" href="../Tetris/index.html">Launch Game</a>
+                    <a class="action" href="../index.html">High Scores</a>
+                  </div>
+                </div>
+              </article>
 
-              <button class="wheel-item accent-cyan" type="button" data-game="tron">
-                <span class="game-icon-wrap">
-                  <img class="game-icon" src="../assets/images/tron.svg" alt="" />
-                </span>
-                <strong>Tron</strong>
-                <span>Grid</span>
-              </button>
+              <article class="wheel-item accent-cyan" role="button" tabindex="0" data-game="tron">
+                <div class="wheel-preview">
+                  <span class="game-icon-wrap">
+                    <img class="game-icon" src="../assets/images/tron.svg" alt="" />
+                  </span>
+                  <strong>Tron</strong>
+                  <span class="preview-label">Grid</span>
+                  <span class="preview-note">Screenshot placeholder</span>
+                </div>
+                <div class="wheel-info">
+                  <span class="tag">Grid</span>
+                  <h3>Tron</h3>
+                  <p>Open the grid collection for classic and 3D light-cycle battles.</p>
+                  <div class="wheel-meta" aria-label="Tron facts">
+                    <div class="wheel-stat">
+                      <strong>1-6P</strong>
+                      <span>Players</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>5 Modes</strong>
+                      <span>Mode</span>
+                    </div>
+                    <div class="wheel-stat">
+                      <strong>Ready</strong>
+                      <span>Status</span>
+                    </div>
+                  </div>
+                  <div class="wheel-actions">
+                    <a class="action primary launch-link" href="../tron.html">Launch Game</a>
+                    <a class="action" href="../index.html">High Scores</a>
+                  </div>
+                </div>
+              </article>
             </div>
 
             <div class="wheel-progress" id="wheelProgress" aria-label="Select a game"></div>
           </div>
-
-          <article class="detail-panel" id="gameDetail" aria-live="polite">
-            <div class="screenshot-placeholder" id="detailScreenshot">
-              <div class="screenshot-inner">
-                <span class="game-icon-wrap">
-                  <img class="game-icon" id="detailIcon" src="../assets/images/snake.svg" alt="" />
-                </span>
-                <strong id="detailScreenshotTitle">Snake preview</strong>
-                <span>Screenshot placeholder</span>
-              </div>
-            </div>
-
-            <div class="game-details">
-              <span class="detail-label" id="detailLabel">Classic</span>
-              <h3 id="detailTitle">Snake</h3>
-              <p id="detailDescription">
-                Eat, grow, and survive the board without crossing your own trail.
-              </p>
-
-              <div class="detail-meta" aria-label="Game facts">
-                <div class="detail-stat">
-                  <strong id="detailPlayers">Solo</strong>
-                  <span>Players</span>
-                </div>
-                <div class="detail-stat">
-                  <strong id="detailMode">Quick Run</strong>
-                  <span>Mode</span>
-                </div>
-                <div class="detail-stat">
-                  <strong id="detailStatus">Ready</strong>
-                  <span>Status</span>
-                </div>
-              </div>
-
-              <div class="detail-actions">
-                <a class="action primary" id="detailLaunch" href="../snake/index.html">Launch Game</a>
-                <a class="action" href="../index.html">High Scores</a>
-              </div>
-            </div>
-          </article>
         </div>
       </section>
 
@@ -1170,16 +1312,6 @@
       const progress = document.getElementById("wheelProgress");
       const prevButton = document.getElementById("prevGame");
       const nextButton = document.getElementById("nextGame");
-      const detailPanel = document.getElementById("gameDetail");
-      const detailIcon = document.getElementById("detailIcon");
-      const detailScreenshotTitle = document.getElementById("detailScreenshotTitle");
-      const detailLabel = document.getElementById("detailLabel");
-      const detailTitle = document.getElementById("detailTitle");
-      const detailDescription = document.getElementById("detailDescription");
-      const detailPlayers = document.getElementById("detailPlayers");
-      const detailMode = document.getElementById("detailMode");
-      const detailStatus = document.getElementById("detailStatus");
-      const detailLaunch = document.getElementById("detailLaunch");
 
       let activeIndex = 0;
       let wheelLocked = false;
@@ -1205,13 +1337,13 @@
 
       function setActiveGame(index) {
         activeIndex = wrapIndex(index);
-        const activeGame = games[activeIndex];
 
         wheelItems.forEach((item, itemIndex) => {
           const position = getWheelPosition(itemIndex);
           item.dataset.position = String(position);
           item.style.setProperty("--offset", position);
           item.setAttribute("aria-pressed", String(position === 0));
+          item.setAttribute("aria-label", `${games[itemIndex].title} ${position === 0 ? "selected" : ""}`.trim());
           item.tabIndex = Math.abs(position) <= 1 ? 0 : -1;
         });
 
@@ -1219,26 +1351,10 @@
           dot.classList.toggle("is-active", dotIndex === activeIndex);
           dot.setAttribute("aria-pressed", String(dotIndex === activeIndex));
         });
+      }
 
-        detailPanel.style.setProperty("--accent", activeGame.accent);
-        detailIcon.src = activeGame.icon;
-        detailScreenshotTitle.textContent = `${activeGame.title} preview`;
-        detailLabel.textContent = activeGame.label;
-        detailTitle.textContent = activeGame.title;
-        detailDescription.textContent = activeGame.description;
-        detailPlayers.textContent = activeGame.players;
-        detailMode.textContent = activeGame.mode;
-        detailStatus.textContent = activeGame.status;
-
-        if (activeGame.href) {
-          detailLaunch.href = activeGame.href;
-          detailLaunch.textContent = "Launch Game";
-          detailLaunch.removeAttribute("aria-disabled");
-        } else {
-          detailLaunch.removeAttribute("href");
-          detailLaunch.textContent = "Coming Soon";
-          detailLaunch.setAttribute("aria-disabled", "true");
-        }
+      function getActiveLaunch() {
+        return wheelItems[activeIndex].querySelector(".launch-link:not([aria-disabled='true'])");
       }
 
       games.forEach((game, index) => {
@@ -1251,7 +1367,13 @@
       });
 
       wheelItems.forEach((item, index) => {
-        item.addEventListener("click", () => setActiveGame(index));
+        item.addEventListener("click", (event) => {
+          if (event.target.closest("a")) {
+            return;
+          }
+
+          setActiveGame(index);
+        });
       });
 
       prevButton.addEventListener("click", () => setActiveGame(activeIndex - 1));
@@ -1283,7 +1405,28 @@
         }
 
         if (event.key === "Enter") {
-          detailLaunch.click();
+          if (event.target.closest("a")) {
+            return;
+          }
+
+          const focusedItem = event.target.closest(".wheel-item");
+
+          if (focusedItem) {
+            const focusedIndex = wheelItems.indexOf(focusedItem);
+
+            if (focusedIndex !== activeIndex) {
+              event.preventDefault();
+              setActiveGame(focusedIndex);
+              return;
+            }
+          }
+
+          const activeLaunch = getActiveLaunch();
+
+          if (activeLaunch) {
+            event.preventDefault();
+            activeLaunch.click();
+          }
         }
       });
 
