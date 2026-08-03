@@ -332,75 +332,169 @@
         text-align: right;
       }
 
-      .game-grid {
+      .game-launcher {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
+        grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+        gap: clamp(16px, 3vw, 24px);
+        align-items: stretch;
         margin-top: 18px;
       }
 
-      .game-card {
-        --accent: var(--cyan);
-        position: relative;
-        display: grid;
-        min-height: 230px;
-        align-content: space-between;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+      .wheel-panel,
+      .detail-panel {
+        border: 1px solid var(--line);
         border-radius: var(--radius);
-        padding: 18px;
-        background:
-          linear-gradient(180deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 58%),
-          var(--surface-strong);
+        background: var(--surface);
         box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.035),
-          0 16px 44px rgba(0, 0, 0, 0.22);
-        overflow: hidden;
-        text-decoration: none;
-        transition:
-          border-color 160ms ease,
-          transform 160ms ease,
-          box-shadow 160ms ease;
+          inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+          0 22px 60px rgba(0, 0, 0, 0.24);
       }
 
-      .game-card::before {
+      .wheel-panel {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 520px;
+        padding: 18px;
+        overflow: hidden;
+      }
+
+      .wheel-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .wheel-title {
+        display: grid;
+        gap: 4px;
+      }
+
+      .wheel-title strong {
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .wheel-title span {
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.35;
+      }
+
+      .wheel-buttons {
+        display: flex;
+        gap: 8px;
+      }
+
+      .wheel-button {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.055);
+        font: inherit;
+        font-size: 1.35rem;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .wheel-button:hover,
+      .wheel-button:focus-visible {
+        border-color: var(--cyan);
+        outline: none;
+        background: rgba(86, 217, 255, 0.14);
+      }
+
+      .game-wheel {
+        position: relative;
+        display: grid;
+        min-height: 360px;
+        place-items: center;
+        margin: 20px 0;
+        perspective: 900px;
+      }
+
+      .game-wheel::before {
         position: absolute;
-        inset: 0 0 auto;
-        height: 3px;
-        background: linear-gradient(90deg, transparent, var(--accent), transparent);
-        opacity: 0.85;
+        width: min(82%, 290px);
+        aspect-ratio: 1;
+        border: 1px solid rgba(86, 217, 255, 0.16);
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, rgba(86, 217, 255, 0.12), transparent 58%),
+          conic-gradient(from 90deg, rgba(86, 217, 255, 0.16), rgba(255, 95, 210, 0.12), rgba(255, 209, 102, 0.14), rgba(80, 242, 180, 0.12), rgba(86, 217, 255, 0.16));
+        filter: blur(0.2px);
+        opacity: 0.7;
         content: "";
       }
 
-      .game-card:hover,
-      .game-card:focus-visible {
-        border-color: color-mix(in srgb, var(--accent) 58%, white 10%);
-        outline: none;
-        transform: translateY(-4px);
+      .wheel-item {
+        --accent: var(--cyan);
+        position: absolute;
+        display: grid;
+        width: clamp(170px, 21vw, 220px);
+        min-height: 142px;
+        place-items: center;
+        border: 1px solid color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.1));
+        border-radius: var(--radius);
+        padding: 14px;
+        color: var(--text);
+        background:
+          linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 64%),
+          rgba(20, 25, 36, 0.96);
         box-shadow:
-          0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent),
-          0 18px 54px rgba(0, 0, 0, 0.28),
-          0 0 32px color-mix(in srgb, var(--accent) 18%, transparent);
+          inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+          0 16px 42px rgba(0, 0, 0, 0.32);
+        font: inherit;
+        text-align: center;
+        cursor: pointer;
+        opacity: 0;
+        transform: translateX(0) translateY(92px) scale(0.62);
+        transition:
+          opacity 220ms ease,
+          transform 220ms ease,
+          border-color 160ms ease,
+          box-shadow 160ms ease;
       }
 
-      .game-card.disabled {
-        cursor: not-allowed;
-        filter: saturate(0.62);
-        opacity: 0.72;
+      .wheel-item[data-position="-3"],
+      .wheel-item[data-position="3"] {
+        opacity: 0.12;
+        pointer-events: none;
+        transform: translateX(calc(var(--offset) * 54px)) translateY(96px) scale(0.54);
       }
 
-      .game-card.disabled:hover {
-        border-color: rgba(255, 255, 255, 0.08);
-        transform: none;
+      .wheel-item[data-position="-2"],
+      .wheel-item[data-position="2"] {
+        opacity: 0.28;
+        transform: translateX(calc(var(--offset) * 78px)) translateY(70px) scale(0.68);
+      }
+
+      .wheel-item[data-position="-1"],
+      .wheel-item[data-position="1"] {
+        opacity: 0.68;
+        transform: translateX(calc(var(--offset) * 96px)) translateY(34px) scale(0.82);
+      }
+
+      .wheel-item[data-position="0"] {
+        z-index: 5;
+        border-color: color-mix(in srgb, var(--accent) 60%, white 8%);
+        opacity: 1;
+        transform: translateX(0) translateY(-16px) scale(1);
         box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.035),
-          0 16px 44px rgba(0, 0, 0, 0.22);
+          0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent),
+          0 24px 68px rgba(0, 0, 0, 0.36),
+          0 0 36px color-mix(in srgb, var(--accent) 18%, transparent);
       }
 
-      .game-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 14px;
+      .wheel-item:focus-visible {
+        outline: 2px solid var(--cyan);
+        outline-offset: 4px;
       }
 
       .game-icon-wrap {
@@ -418,6 +512,16 @@
         height: 38px;
         object-fit: contain;
         filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 58%, transparent));
+      }
+
+      .wheel-item .game-icon-wrap {
+        width: 70px;
+        height: 70px;
+      }
+
+      .wheel-item .game-icon {
+        width: 46px;
+        height: 46px;
       }
 
       .tag {
@@ -439,31 +543,200 @@
         text-transform: uppercase;
       }
 
-      .game-info h3 {
-        margin: 28px 0 0;
-        color: var(--text);
-        font-size: clamp(1.2rem, 2vw, 1.55rem);
+      .wheel-item strong {
+        display: block;
+        margin-top: 12px;
+        font-size: 1.15rem;
         line-height: 1.05;
+      }
+
+      .wheel-item span:last-child {
+        display: block;
+        margin-top: 8px;
+        color: color-mix(in srgb, var(--accent) 76%, white);
+        font-size: 0.68rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .wheel-progress {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .wheel-dot {
+        width: 8px;
+        height: 8px;
+        border: 0;
+        border-radius: 50%;
+        padding: 0;
+        background: rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+      }
+
+      .wheel-dot.is-active {
+        width: 26px;
+        border-radius: 999px;
+        background: var(--cyan);
+        box-shadow: 0 0 16px rgba(86, 217, 255, 0.5);
+      }
+
+      .detail-panel {
+        --accent: var(--cyan);
+        display: grid;
+        grid-template-columns: minmax(240px, 0.92fr) minmax(0, 1.08fr);
+        gap: 0;
+        min-height: 520px;
+        overflow: hidden;
+      }
+
+      .screenshot-placeholder {
+        position: relative;
+        display: grid;
+        min-height: 100%;
+        place-items: center;
+        border-right: 1px solid var(--line);
+        background:
+          linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent), rgba(255, 255, 255, 0.035)),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 18px),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 18px),
+          #111722;
+        overflow: hidden;
+      }
+
+      .screenshot-placeholder::before {
+        position: absolute;
+        inset: 22px;
+        border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+        border-radius: var(--radius);
+        content: "";
+      }
+
+      .screenshot-placeholder::after {
+        position: absolute;
+        inset: auto 20px 20px;
+        height: 72px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        filter: blur(28px);
+        content: "";
+      }
+
+      .screenshot-inner {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        gap: 16px;
+        place-items: center;
+        padding: 28px;
+        text-align: center;
+      }
+
+      .screenshot-inner .game-icon-wrap {
+        width: 108px;
+        height: 108px;
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
+      }
+
+      .screenshot-inner .game-icon {
+        width: 72px;
+        height: 72px;
+      }
+
+      .screenshot-inner strong {
+        max-width: 14rem;
+        color: color-mix(in srgb, var(--accent) 72%, white);
+        font-size: clamp(1.3rem, 3vw, 2rem);
+        line-height: 1;
+      }
+
+      .screenshot-inner span {
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .game-details {
+        display: grid;
+        align-content: center;
+        padding: clamp(22px, 4vw, 36px);
+      }
+
+      .detail-label {
+        color: color-mix(in srgb, var(--accent) 74%, white);
+        font-size: 0.76rem;
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .game-details h3 {
+        margin: 12px 0 0;
+        color: var(--text);
+        font-size: clamp(2.2rem, 5vw, 4.6rem);
+        line-height: 0.92;
         letter-spacing: 0;
       }
 
-      .game-info p {
-        margin: 10px 0 0;
-        color: var(--muted);
-        font-size: 0.96rem;
-        line-height: 1.42;
+      .game-details p {
+        margin: 18px 0 0;
+        color: #d8e0ec;
+        font-size: clamp(1rem, 1.7vw, 1.15rem);
+        line-height: 1.52;
       }
 
-      .game-meta {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        margin-top: 28px;
-        color: #cdd6e6;
-        font-size: 0.78rem;
-        font-weight: 850;
-        letter-spacing: 0.08em;
+      .detail-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 26px;
+      }
+
+      .detail-stat {
+        min-height: 74px;
+        border: 1px solid rgba(255, 255, 255, 0.075);
+        border-radius: var(--radius);
+        padding: 11px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .detail-stat strong,
+      .detail-stat span {
+        display: block;
+      }
+
+      .detail-stat strong {
+        color: var(--text);
+        font-size: 0.96rem;
+        line-height: 1.1;
+      }
+
+      .detail-stat span {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 0.68rem;
+        font-weight: 900;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
+      }
+
+      .detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .detail-actions .action[aria-disabled="true"] {
+        color: rgba(255, 255, 255, 0.48);
+        background: rgba(255, 255, 255, 0.045);
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: none;
+        pointer-events: none;
       }
 
       .accent-green {
@@ -513,8 +786,15 @@
           grid-template-columns: 1fr;
         }
 
-        .game-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+        .game-launcher,
+        .detail-panel {
+          grid-template-columns: 1fr;
+        }
+
+        .screenshot-placeholder {
+          min-height: 300px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
         }
       }
 
@@ -543,12 +823,37 @@
         }
 
         .stat-grid,
-        .game-grid {
+        .detail-meta {
           grid-template-columns: 1fr;
         }
 
         .hero-panel {
           min-height: 310px;
+        }
+
+        .wheel-panel,
+        .detail-panel {
+          min-height: auto;
+        }
+
+        .game-wheel {
+          min-height: 330px;
+        }
+
+        .wheel-item {
+          width: min(72vw, 210px);
+        }
+
+        .wheel-item[data-position="-2"],
+        .wheel-item[data-position="2"] {
+          opacity: 0.18;
+          transform: translateX(calc(var(--offset) * 48px)) translateY(72px) scale(0.62);
+        }
+
+        .wheel-item[data-position="-1"],
+        .wheel-item[data-position="1"] {
+          opacity: 0.58;
+          transform: translateX(calc(var(--offset) * 58px)) translateY(38px) scale(0.76);
         }
       }
 
@@ -650,125 +955,119 @@
           <p>Fast-launch cards keep the arcade library front and center across desktop and mobile.</p>
         </div>
 
-        <div class="game-grid">
-          <a class="game-card accent-green" href="../snake/index.html">
-            <span class="game-top">
-              <span class="game-icon-wrap">
-                <img class="game-icon" src="../assets/images/snake.svg" alt="" />
-              </span>
-              <span class="tag">Classic</span>
-            </span>
-            <span class="game-info">
-              <h3>Snake</h3>
-              <p>Eat, grow, and survive the board without crossing your own trail.</p>
-            </span>
-            <span class="game-meta">
-              <span>Solo</span>
-              <span>Quick Run</span>
-            </span>
-          </a>
+        <div class="game-launcher">
+          <div class="wheel-panel">
+            <div class="wheel-controls">
+              <div class="wheel-title">
+                <strong>Game Wheel</strong>
+                <span>Scroll, tap, or use arrows to rotate the library.</span>
+              </div>
+              <div class="wheel-buttons">
+                <button class="wheel-button" id="prevGame" type="button" aria-label="Previous game">&lsaquo;</button>
+                <button class="wheel-button" id="nextGame" type="button" aria-label="Next game">&rsaquo;</button>
+              </div>
+            </div>
 
-          <a class="game-card accent-cyan" href="../Pong/index.html">
-            <span class="game-top">
-              <span class="game-icon-wrap">
-                <img class="game-icon" src="../assets/images/pong.svg" alt="" />
-              </span>
-              <span class="tag">Versus</span>
-            </span>
-            <span class="game-info">
-              <h3>Pong</h3>
-              <p>Sharp paddle duels for two players or one player against the bot.</p>
-            </span>
-            <span class="game-meta">
-              <span>1-2P</span>
-              <span>Bot Mode</span>
-            </span>
-          </a>
+            <div class="game-wheel" id="gameWheel" tabindex="0" aria-label="Game scroll wheel">
+              <button class="wheel-item accent-green" type="button" data-game="snake">
+                <span class="game-icon-wrap">
+                  <img class="game-icon" src="../assets/images/snake.svg" alt="" />
+                </span>
+                <strong>Snake</strong>
+                <span>Classic</span>
+              </button>
 
-          <a class="game-card accent-pink" href="../Breaker/index.html">
-            <span class="game-top">
-              <span class="game-icon-wrap">
-                <img class="game-icon" src="../assets/images/breaker.svg" alt="" />
-              </span>
-              <span class="tag">Action</span>
-            </span>
-            <span class="game-info">
-              <h3>Block Breaker</h3>
-              <p>Clear brick patterns, chase powerups, and keep the ball alive.</p>
-            </span>
-            <span class="game-meta">
-              <span>Solo</span>
-              <span>Score Chase</span>
-            </span>
-          </a>
+              <button class="wheel-item accent-cyan" type="button" data-game="pong">
+                <span class="game-icon-wrap">
+                  <img class="game-icon" src="../assets/images/pong.svg" alt="" />
+                </span>
+                <strong>Pong</strong>
+                <span>Versus</span>
+              </button>
 
-          <a class="game-card accent-amber" href="../Space_invaders/index.html">
-            <span class="game-top">
-              <span class="game-icon-wrap">
-                <img class="game-icon" src="../assets/images/space-invaders.svg" alt="" />
-              </span>
-              <span class="tag">Shooter</span>
-            </span>
-            <span class="game-info">
-              <h3>Space Invaders</h3>
-              <p>Defend the line, time your shots, and hold back each wave.</p>
-            </span>
-            <span class="game-meta">
-              <span>Solo</span>
-              <span>Waves</span>
-            </span>
-          </a>
+              <button class="wheel-item accent-pink" type="button" data-game="breaker">
+                <span class="game-icon-wrap">
+                  <img class="game-icon" src="../assets/images/breaker.svg" alt="" />
+                </span>
+                <strong>Block Breaker</strong>
+                <span>Action</span>
+              </button>
 
-          <div class="game-card accent-red disabled" aria-disabled="true">
-            <span class="game-top">
-              <span class="game-icon-wrap">
-                <img class="game-icon" src="../assets/images/pacman.svg" alt="" />
-              </span>
-              <span class="tag">In Dev</span>
-            </span>
-            <span class="game-info">
-              <h3>Pacman</h3>
-              <p>Chomp through the maze while staying ahead of the ghosts.</p>
-            </span>
-            <span class="game-meta">
-              <span>Locked</span>
-              <span>Coming Soon</span>
-            </span>
+              <button class="wheel-item accent-amber" type="button" data-game="spaceInvaders">
+                <span class="game-icon-wrap">
+                  <img class="game-icon" src="../assets/images/space-invaders.svg" alt="" />
+                </span>
+                <strong>Space Invaders</strong>
+                <span>Shooter</span>
+              </button>
+
+              <button class="wheel-item accent-red" type="button" data-game="pacman">
+                <span class="game-icon-wrap">
+                  <img class="game-icon" src="../assets/images/pacman.svg" alt="" />
+                </span>
+                <strong>Pacman</strong>
+                <span>In Dev</span>
+              </button>
+
+              <button class="wheel-item accent-violet" type="button" data-game="tetris">
+                <span class="game-icon-wrap">
+                  <img class="game-icon" src="../assets/images/tetris.svg" alt="" />
+                </span>
+                <strong>Tetris</strong>
+                <span>Puzzle</span>
+              </button>
+
+              <button class="wheel-item accent-cyan" type="button" data-game="tron">
+                <span class="game-icon-wrap">
+                  <img class="game-icon" src="../assets/images/tron.svg" alt="" />
+                </span>
+                <strong>Tron</strong>
+                <span>Grid</span>
+              </button>
+            </div>
+
+            <div class="wheel-progress" id="wheelProgress" aria-label="Select a game"></div>
           </div>
 
-          <a class="game-card accent-violet" href="../Tetris/index.html">
-            <span class="game-top">
-              <span class="game-icon-wrap">
-                <img class="game-icon" src="../assets/images/tetris.svg" alt="" />
-              </span>
-              <span class="tag">Puzzle</span>
-            </span>
-            <span class="game-info">
-              <h3>Tetris</h3>
-              <p>Stack clean lines, survive rising speed, and push for a new best.</p>
-            </span>
-            <span class="game-meta">
-              <span>Solo</span>
-              <span>Levels</span>
-            </span>
-          </a>
+          <article class="detail-panel" id="gameDetail" aria-live="polite">
+            <div class="screenshot-placeholder" id="detailScreenshot">
+              <div class="screenshot-inner">
+                <span class="game-icon-wrap">
+                  <img class="game-icon" id="detailIcon" src="../assets/images/snake.svg" alt="" />
+                </span>
+                <strong id="detailScreenshotTitle">Snake preview</strong>
+                <span>Screenshot placeholder</span>
+              </div>
+            </div>
 
-          <a class="game-card accent-cyan" href="../tron.html">
-            <span class="game-top">
-              <span class="game-icon-wrap">
-                <img class="game-icon" src="../assets/images/tron.svg" alt="" />
-              </span>
-              <span class="tag">Grid</span>
-            </span>
-            <span class="game-info">
-              <h3>Tron</h3>
-              <p>Open the grid collection for classic and 3D light-cycle battles.</p>
-            </span>
-            <span class="game-meta">
-              <span>Folder</span>
-              <span>5 Modes</span>
-            </span>
-          </a>
+            <div class="game-details">
+              <span class="detail-label" id="detailLabel">Classic</span>
+              <h3 id="detailTitle">Snake</h3>
+              <p id="detailDescription">
+                Eat, grow, and survive the board without crossing your own trail.
+              </p>
+
+              <div class="detail-meta" aria-label="Game facts">
+                <div class="detail-stat">
+                  <strong id="detailPlayers">Solo</strong>
+                  <span>Players</span>
+                </div>
+                <div class="detail-stat">
+                  <strong id="detailMode">Quick Run</strong>
+                  <span>Mode</span>
+                </div>
+                <div class="detail-stat">
+                  <strong id="detailStatus">Ready</strong>
+                  <span>Status</span>
+                </div>
+              </div>
+
+              <div class="detail-actions">
+                <a class="action primary" id="detailLaunch" href="../snake/index.html">Launch Game</a>
+                <a class="action" href="../index.html">High Scores</a>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -778,5 +1077,217 @@
         <span>Static GitHub Pages ready</span>
       </div>
     </main>
+    <script>
+      const games = [
+        {
+          id: "snake",
+          title: "Snake",
+          label: "Classic",
+          accent: "var(--mint)",
+          icon: "../assets/images/snake.svg",
+          href: "../snake/index.html",
+          description: "Eat, grow, and survive the board without crossing your own trail.",
+          players: "Solo",
+          mode: "Quick Run",
+          status: "Ready",
+        },
+        {
+          id: "pong",
+          title: "Pong",
+          label: "Versus",
+          accent: "var(--cyan)",
+          icon: "../assets/images/pong.svg",
+          href: "../Pong/index.html",
+          description: "Sharp paddle duels for two players or one player against the bot.",
+          players: "1-2P",
+          mode: "Bot Mode",
+          status: "Ready",
+        },
+        {
+          id: "breaker",
+          title: "Block Breaker",
+          label: "Action",
+          accent: "var(--pink)",
+          icon: "../assets/images/breaker.svg",
+          href: "../Breaker/index.html",
+          description: "Clear brick patterns, chase powerups, and keep the ball alive.",
+          players: "Solo",
+          mode: "Score Chase",
+          status: "Ready",
+        },
+        {
+          id: "spaceInvaders",
+          title: "Space Invaders",
+          label: "Shooter",
+          accent: "var(--amber)",
+          icon: "../assets/images/space-invaders.svg",
+          href: "../Space_invaders/index.html",
+          description: "Defend the line, time your shots, and hold back each wave.",
+          players: "Solo",
+          mode: "Waves",
+          status: "Ready",
+        },
+        {
+          id: "pacman",
+          title: "Pacman",
+          label: "In Development",
+          accent: "var(--red)",
+          icon: "../assets/images/pacman.svg",
+          href: "",
+          description: "Chomp through the maze while staying ahead of the ghosts.",
+          players: "Solo",
+          mode: "Maze",
+          status: "Locked",
+        },
+        {
+          id: "tetris",
+          title: "Tetris",
+          label: "Puzzle",
+          accent: "var(--violet)",
+          icon: "../assets/images/tetris.svg",
+          href: "../Tetris/index.html",
+          description: "Stack clean lines, survive rising speed, and push for a new best.",
+          players: "Solo",
+          mode: "Levels",
+          status: "Ready",
+        },
+        {
+          id: "tron",
+          title: "Tron",
+          label: "Grid",
+          accent: "var(--cyan)",
+          icon: "../assets/images/tron.svg",
+          href: "../tron.html",
+          description: "Open the grid collection for classic and 3D light-cycle battles.",
+          players: "1-6P",
+          mode: "5 Modes",
+          status: "Ready",
+        },
+      ];
+
+      const wheel = document.getElementById("gameWheel");
+      const wheelItems = [...document.querySelectorAll(".wheel-item")];
+      const progress = document.getElementById("wheelProgress");
+      const prevButton = document.getElementById("prevGame");
+      const nextButton = document.getElementById("nextGame");
+      const detailPanel = document.getElementById("gameDetail");
+      const detailIcon = document.getElementById("detailIcon");
+      const detailScreenshotTitle = document.getElementById("detailScreenshotTitle");
+      const detailLabel = document.getElementById("detailLabel");
+      const detailTitle = document.getElementById("detailTitle");
+      const detailDescription = document.getElementById("detailDescription");
+      const detailPlayers = document.getElementById("detailPlayers");
+      const detailMode = document.getElementById("detailMode");
+      const detailStatus = document.getElementById("detailStatus");
+      const detailLaunch = document.getElementById("detailLaunch");
+
+      let activeIndex = 0;
+      let wheelLocked = false;
+
+      function wrapIndex(index) {
+        return (index + games.length) % games.length;
+      }
+
+      function getWheelPosition(index) {
+        const rawOffset = index - activeIndex;
+        const half = Math.floor(games.length / 2);
+
+        if (rawOffset > half) {
+          return rawOffset - games.length;
+        }
+
+        if (rawOffset < -half) {
+          return rawOffset + games.length;
+        }
+
+        return rawOffset;
+      }
+
+      function setActiveGame(index) {
+        activeIndex = wrapIndex(index);
+        const activeGame = games[activeIndex];
+
+        wheelItems.forEach((item, itemIndex) => {
+          const position = getWheelPosition(itemIndex);
+          item.dataset.position = String(position);
+          item.style.setProperty("--offset", position);
+          item.setAttribute("aria-pressed", String(position === 0));
+          item.tabIndex = Math.abs(position) <= 1 ? 0 : -1;
+        });
+
+        [...progress.children].forEach((dot, dotIndex) => {
+          dot.classList.toggle("is-active", dotIndex === activeIndex);
+          dot.setAttribute("aria-pressed", String(dotIndex === activeIndex));
+        });
+
+        detailPanel.style.setProperty("--accent", activeGame.accent);
+        detailIcon.src = activeGame.icon;
+        detailScreenshotTitle.textContent = `${activeGame.title} preview`;
+        detailLabel.textContent = activeGame.label;
+        detailTitle.textContent = activeGame.title;
+        detailDescription.textContent = activeGame.description;
+        detailPlayers.textContent = activeGame.players;
+        detailMode.textContent = activeGame.mode;
+        detailStatus.textContent = activeGame.status;
+
+        if (activeGame.href) {
+          detailLaunch.href = activeGame.href;
+          detailLaunch.textContent = "Launch Game";
+          detailLaunch.removeAttribute("aria-disabled");
+        } else {
+          detailLaunch.removeAttribute("href");
+          detailLaunch.textContent = "Coming Soon";
+          detailLaunch.setAttribute("aria-disabled", "true");
+        }
+      }
+
+      games.forEach((game, index) => {
+        const dot = document.createElement("button");
+        dot.className = "wheel-dot";
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Select ${game.title}`);
+        dot.addEventListener("click", () => setActiveGame(index));
+        progress.append(dot);
+      });
+
+      wheelItems.forEach((item, index) => {
+        item.addEventListener("click", () => setActiveGame(index));
+      });
+
+      prevButton.addEventListener("click", () => setActiveGame(activeIndex - 1));
+      nextButton.addEventListener("click", () => setActiveGame(activeIndex + 1));
+
+      wheel.addEventListener("wheel", (event) => {
+        event.preventDefault();
+
+        if (wheelLocked) {
+          return;
+        }
+
+        wheelLocked = true;
+        setActiveGame(activeIndex + (event.deltaY > 0 || event.deltaX > 0 ? 1 : -1));
+        window.setTimeout(() => {
+          wheelLocked = false;
+        }, 220);
+      });
+
+      wheel.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+          event.preventDefault();
+          setActiveGame(activeIndex + 1);
+        }
+
+        if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+          event.preventDefault();
+          setActiveGame(activeIndex - 1);
+        }
+
+        if (event.key === "Enter") {
+          detailLaunch.click();
+        }
+      });
+
+      setActiveGame(0);
+    </script>
   </body>
 </html>
