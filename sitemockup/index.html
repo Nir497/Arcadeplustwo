@@ -339,7 +339,7 @@
       .wheel-panel {
         position: relative;
         display: grid;
-        grid-template-rows: auto 1fr auto;
+        grid-template-rows: auto minmax(0, 1fr) auto;
         min-height: clamp(620px, 62vw, 780px);
         border: 1px solid var(--line);
         border-radius: var(--radius);
@@ -409,9 +409,11 @@
       .game-wheel {
         position: relative;
         display: grid;
-        min-height: clamp(500px, 54vw, 640px);
+        width: 100%;
+        height: 100%;
+        min-height: 0;
         place-items: center;
-        margin: 20px 0;
+        margin: 12px 0;
         perspective: 900px;
       }
 
@@ -463,6 +465,7 @@
 
       .wheel-item[data-position="-3"],
       .wheel-item[data-position="3"] {
+        z-index: 6;
         opacity: 0.12;
         pointer-events: none;
         transform: translateX(calc(var(--offset) * 54px)) translateY(96px) scale(0.54);
@@ -470,28 +473,29 @@
 
       .wheel-item[data-position="-2"],
       .wheel-item[data-position="2"] {
-        z-index: 1;
+        z-index: 6;
         opacity: 0.22;
-        transform: translateX(calc(var(--offset) * 150px)) translateY(130px) scale(0.58);
+        transform: translateX(calc(var(--offset) * 170px)) translateY(160px) scale(0.58);
       }
 
       .wheel-item[data-position="-1"],
       .wheel-item[data-position="1"] {
-        z-index: 2;
+        z-index: 7;
         opacity: 0.55;
-        transform: translateX(calc(var(--offset) * 240px)) translateY(72px) scale(0.74);
+        transform: translateX(calc(var(--offset) * 270px)) translateY(96px) scale(0.74);
       }
 
       .wheel-item[data-position="0"] {
+        inset: 0;
         z-index: 5;
         display: grid;
-        width: min(100%, 860px);
-        min-height: clamp(380px, 42vw, 520px);
+        width: auto;
+        min-height: 0;
         grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.1fr);
         place-items: stretch;
         border-color: color-mix(in srgb, var(--accent) 60%, white 8%);
         opacity: 1;
-        transform: translateX(0) translateY(-16px) scale(1);
+        transform: none;
         text-align: left;
         box-shadow:
           0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent),
@@ -783,7 +787,7 @@
         }
 
         .wheel-item[data-position="0"] {
-          width: min(100%, 760px);
+          width: auto;
         }
       }
 
@@ -825,7 +829,7 @@
         }
 
         .game-wheel {
-          min-height: 580px;
+          min-height: 0;
         }
 
         .wheel-item {
@@ -833,8 +837,8 @@
         }
 
         .wheel-item[data-position="0"] {
-          width: min(100%, 520px);
-          min-height: 520px;
+          width: auto;
+          min-height: 0;
           grid-template-columns: 1fr;
         }
 
