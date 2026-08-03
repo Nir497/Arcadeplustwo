@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GameCore Mockup</title>
+    <style>
+      :root {
+        --bg: #080a10;
+        --bg-2: #10131d;
+        --surface: rgba(19, 24, 35, 0.82);
+        --surface-strong: rgba(28, 34, 48, 0.92);
+        --line: rgba(179, 213, 255, 0.17);
+        --line-strong: rgba(120, 228, 255, 0.36);
+        --text: #f5f8ff;
+        --muted: #9ca8bd;
+        --cyan: #56d9ff;
+        --mint: #50f2b4;
+        --pink: #ff5fd2;
+        --amber: #ffd166;
+        --violet: #9b7cff;
+        --red: #ff6b6b;
+        --radius: 8px;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+        background: var(--bg);
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background:
+          linear-gradient(135deg, rgba(86, 217, 255, 0.1), transparent 34rem),
+          linear-gradient(225deg, rgba(255, 95, 210, 0.09), transparent 30rem),
+          radial-gradient(circle at 50% 0%, rgba(255, 209, 102, 0.08), transparent 26rem),
+          linear-gradient(180deg, #090c13 0%, #0f121b 48%, #06070c 100%);
+        overflow-x: hidden;
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 78%);
+        content: "";
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .shell {
+        position: relative;
+        width: min(100%, 1240px);
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 28px clamp(16px, 4vw, 40px) 36px;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 20px;
+        align-items: center;
+        min-height: 64px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .logo-placeholder {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid rgba(86, 217, 255, 0.46);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(135deg, rgba(86, 217, 255, 0.2), rgba(80, 242, 180, 0.1)),
+          rgba(255, 255, 255, 0.04);
+        box-shadow:
+          0 0 22px rgba(86, 217, 255, 0.16),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        color: var(--cyan);
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0;
+      }
+
+      .brand-copy {
+        min-width: 0;
+      }
+
+      .eyebrow {
+        margin: 0 0 4px;
+        color: var(--cyan);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: clamp(2.1rem, 6vw, 4.7rem);
+        font-weight: 900;
+        line-height: 0.88;
+        letter-spacing: 0;
+      }
+
+      .top-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0 14px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.045);
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: 0;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      .action.primary {
+        border-color: rgba(86, 217, 255, 0.5);
+        color: #071018;
+        background: linear-gradient(135deg, var(--cyan), var(--mint));
+        box-shadow: 0 0 28px rgba(86, 217, 255, 0.2);
+      }
+
+      .intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+        gap: clamp(18px, 3vw, 28px);
+        align-items: stretch;
+        margin-top: clamp(34px, 6vw, 72px);
+      }
+
+      .hero-panel {
+        display: grid;
+        align-content: end;
+        min-height: clamp(250px, 38vw, 420px);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: clamp(22px, 5vw, 44px);
+        background:
+          linear-gradient(90deg, rgba(8, 10, 16, 0.2), rgba(8, 10, 16, 0.7)),
+          repeating-linear-gradient(90deg, rgba(86, 217, 255, 0.1) 0 1px, transparent 1px 72px),
+          repeating-linear-gradient(0deg, rgba(255, 95, 210, 0.08) 0 1px, transparent 1px 72px),
+          linear-gradient(135deg, rgba(86, 217, 255, 0.22), rgba(155, 124, 255, 0.08) 42%, rgba(255, 95, 210, 0.16));
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+          0 26px 80px rgba(0, 0, 0, 0.24);
+        overflow: hidden;
+      }
+
+      .hero-panel h2 {
+        max-width: 680px;
+        margin: 0;
+        font-size: clamp(2.6rem, 7vw, 6.4rem);
+        font-weight: 950;
+        line-height: 0.92;
+        letter-spacing: 0;
+      }
+
+      .hero-panel p {
+        max-width: 570px;
+        margin: 18px 0 0;
+        color: #d9e1ee;
+        font-size: clamp(1rem, 2vw, 1.24rem);
+        line-height: 1.5;
+      }
+
+      .status-panel {
+        display: grid;
+        gap: 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px;
+        background: var(--surface);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      }
+
+      .status-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .status-title {
+        margin: 0;
+        font-size: 0.82rem;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .live-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--mint);
+        font-size: 0.72rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .live-dot::before {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--mint);
+        box-shadow: 0 0 14px var(--mint);
+        content: "";
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .stat {
+        min-height: 78px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: var(--radius);
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.035);
+      }
+
+      .stat strong {
+        display: block;
+        font-size: clamp(1.45rem, 4vw, 2rem);
+        line-height: 1;
+      }
+
+      .stat span {
+        display: block;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .score-preview {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .score-preview li {
+        display: grid;
+        grid-template-columns: 34px 1fr auto;
+        gap: 12px;
+        align-items: center;
+        min-height: 44px;
+        border-radius: var(--radius);
+        padding: 0 12px;
+        background: rgba(255, 255, 255, 0.04);
+        color: #dfe7f4;
+        font-size: 0.9rem;
+        font-weight: 750;
+      }
+
+      .score-preview span:first-child {
+        color: var(--amber);
+      }
+
+      .score-preview span:last-child {
+        color: var(--cyan);
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-top: clamp(34px, 5vw, 52px);
+      }
+
+      .section-heading h2 {
+        margin: 0;
+        font-size: clamp(1.5rem, 4vw, 2.35rem);
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      .section-heading p {
+        max-width: 420px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.45;
+        text-align: right;
+      }
+
+      .game-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .game-card {
+        --accent: var(--cyan);
+        position: relative;
+        display: grid;
+        min-height: 230px;
+        align-content: space-between;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius);
+        padding: 18px;
+        background:
+          linear-gradient(180deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 58%),
+          var(--surface-strong);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.035),
+          0 16px 44px rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+        text-decoration: none;
+        transition:
+          border-color 160ms ease,
+          transform 160ms ease,
+          box-shadow 160ms ease;
+      }
+
+      .game-card::before {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        opacity: 0.85;
+        content: "";
+      }
+
+      .game-card:hover,
+      .game-card:focus-visible {
+        border-color: color-mix(in srgb, var(--accent) 58%, white 10%);
+        outline: none;
+        transform: translateY(-4px);
+        box-shadow:
+          0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent),
+          0 18px 54px rgba(0, 0, 0, 0.28),
+          0 0 32px color-mix(in srgb, var(--accent) 18%, transparent);
+      }
+
+      .game-card.disabled {
+        cursor: not-allowed;
+        filter: saturate(0.62);
+        opacity: 0.72;
+      }
+
+      .game-card.disabled:hover {
+        border-color: rgba(255, 255, 255, 0.08);
+        transform: none;
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.035),
+          0 16px 44px rgba(0, 0, 0, 0.22);
+      }
+
+      .game-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .game-icon-wrap {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        place-items: center;
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+      }
+
+      .game-icon {
+        width: 38px;
+        height: 38px;
+        object-fit: contain;
+        filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 58%, transparent));
+      }
+
+      .tag {
+        display: inline-flex;
+        max-width: 128px;
+        min-height: 28px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+        border-radius: 999px;
+        padding: 0 9px;
+        color: color-mix(in srgb, var(--accent) 78%, white);
+        background: rgba(255, 255, 255, 0.04);
+        font-size: 0.68rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        line-height: 1;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .game-info h3 {
+        margin: 28px 0 0;
+        color: var(--text);
+        font-size: clamp(1.2rem, 2vw, 1.55rem);
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      .game-info p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 0.96rem;
+        line-height: 1.42;
+      }
+
+      .game-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 28px;
+        color: #cdd6e6;
+        font-size: 0.78rem;
+        font-weight: 850;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .accent-green {
+        --accent: var(--mint);
+      }
+
+      .accent-cyan {
+        --accent: var(--cyan);
+      }
+
+      .accent-pink {
+        --accent: var(--pink);
+      }
+
+      .accent-amber {
+        --accent: var(--amber);
+      }
+
+      .accent-violet {
+        --accent: var(--violet);
+      }
+
+      .accent-red {
+        --accent: var(--red);
+      }
+
+      .footer-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 28px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        background: rgba(255, 255, 255, 0.035);
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 1040px) {
+        .intro {
+          grid-template-columns: 1fr;
+        }
+
+        .game-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 720px) {
+        .shell {
+          padding-top: 18px;
+        }
+
+        .topbar,
+        .section-heading {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          display: grid;
+        }
+
+        .top-actions,
+        .section-heading p {
+          justify-content: flex-start;
+          text-align: left;
+        }
+
+        .intro {
+          margin-top: 30px;
+        }
+
+        .stat-grid,
+        .game-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-panel {
+          min-height: 310px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .brand {
+          align-items: flex-start;
+        }
+
+        .logo-placeholder {
+          width: 42px;
+          height: 42px;
+        }
+
+        .action {
+          width: 100%;
+        }
+
+        .top-actions {
+          width: 100%;
+        }
+
+        .score-preview li {
+          grid-template-columns: 30px minmax(0, 1fr) auto;
+          padding: 0 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar" aria-label="GameCore header">
+        <div class="brand">
+          <div class="logo-placeholder" aria-label="Logo placeholder">GC</div>
+          <div class="brand-copy">
+            <p class="eyebrow">Modern arcade hub</p>
+            <h1>GameCore</h1>
+          </div>
+        </div>
+        <nav class="top-actions" aria-label="Primary actions">
+          <a class="action" href="../index.html">Current Site</a>
+          <a class="action primary" href="#library">Play Games</a>
+        </nav>
+      </header>
+
+      <section class="intro" aria-label="GameCore overview">
+        <div class="hero-panel">
+          <div>
+            <h2>Retro games, modern launch deck.</h2>
+            <p>
+              A cleaner arcade interface for fast game selection, browser-local scores,
+              and a console-like first impression.
+            </p>
+          </div>
+        </div>
+
+        <aside class="status-panel" aria-label="Arcade status">
+          <div class="status-header">
+            <h2 class="status-title">Arcade Status</h2>
+            <span class="live-dot">Ready</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat">
+              <strong>7</strong>
+              <span>Games</span>
+            </div>
+            <div class="stat">
+              <strong>10</strong>
+              <span>Tabs</span>
+            </div>
+            <div class="stat">
+              <strong>1</strong>
+              <span>Local Board</span>
+            </div>
+          </div>
+          <ol class="score-preview" aria-label="High score preview">
+            <li>
+              <span>#1</span>
+              <span>Snake</span>
+              <span>12,450</span>
+            </li>
+            <li>
+              <span>#2</span>
+              <span>Tetris</span>
+              <span>9,820</span>
+            </li>
+            <li>
+              <span>#3</span>
+              <span>Breaker</span>
+              <span>7,330</span>
+            </li>
+          </ol>
+          <a class="action primary" href="../index.html">High Scores</a>
+        </aside>
+      </section>
+
+      <section id="library" aria-label="Game library">
+        <div class="section-heading">
+          <h2>Select Your Game</h2>
+          <p>Fast-launch cards keep the arcade library front and center across desktop and mobile.</p>
+        </div>
+
+        <div class="game-grid">
+          <a class="game-card accent-green" href="../snake/index.html">
+            <span class="game-top">
+              <span class="game-icon-wrap">
+                <img class="game-icon" src="../assets/images/snake.svg" alt="" />
+              </span>
+              <span class="tag">Classic</span>
+            </span>
+            <span class="game-info">
+              <h3>Snake</h3>
+              <p>Eat, grow, and survive the board without crossing your own trail.</p>
+            </span>
+            <span class="game-meta">
+              <span>Solo</span>
+              <span>Quick Run</span>
+            </span>
+          </a>
+
+          <a class="game-card accent-cyan" href="../Pong/index.html">
+            <span class="game-top">
+              <span class="game-icon-wrap">
+                <img class="game-icon" src="../assets/images/pong.svg" alt="" />
+              </span>
+              <span class="tag">Versus</span>
+            </span>
+            <span class="game-info">
+              <h3>Pong</h3>
+              <p>Sharp paddle duels for two players or one player against the bot.</p>
+            </span>
+            <span class="game-meta">
+              <span>1-2P</span>
+              <span>Bot Mode</span>
+            </span>
+          </a>
+
+          <a class="game-card accent-pink" href="../Breaker/index.html">
+            <span class="game-top">
+              <span class="game-icon-wrap">
+                <img class="game-icon" src="../assets/images/breaker.svg" alt="" />
+              </span>
+              <span class="tag">Action</span>
+            </span>
+            <span class="game-info">
+              <h3>Block Breaker</h3>
+              <p>Clear brick patterns, chase powerups, and keep the ball alive.</p>
+            </span>
+            <span class="game-meta">
+              <span>Solo</span>
+              <span>Score Chase</span>
+            </span>
+          </a>
+
+          <a class="game-card accent-amber" href="../Space_invaders/index.html">
+            <span class="game-top">
+              <span class="game-icon-wrap">
+                <img class="game-icon" src="../assets/images/space-invaders.svg" alt="" />
+              </span>
+              <span class="tag">Shooter</span>
+            </span>
+            <span class="game-info">
+              <h3>Space Invaders</h3>
+              <p>Defend the line, time your shots, and hold back each wave.</p>
+            </span>
+            <span class="game-meta">
+              <span>Solo</span>
+              <span>Waves</span>
+            </span>
+          </a>
+
+          <div class="game-card accent-red disabled" aria-disabled="true">
+            <span class="game-top">
+              <span class="game-icon-wrap">
+                <img class="game-icon" src="../assets/images/pacman.svg" alt="" />
+              </span>
+              <span class="tag">In Dev</span>
+            </span>
+            <span class="game-info">
+              <h3>Pacman</h3>
+              <p>Chomp through the maze while staying ahead of the ghosts.</p>
+            </span>
+            <span class="game-meta">
+              <span>Locked</span>
+              <span>Coming Soon</span>
+            </span>
+          </div>
+
+          <a class="game-card accent-violet" href="../Tetris/index.html">
+            <span class="game-top">
+              <span class="game-icon-wrap">
+                <img class="game-icon" src="../assets/images/tetris.svg" alt="" />
+              </span>
+              <span class="tag">Puzzle</span>
+            </span>
+            <span class="game-info">
+              <h3>Tetris</h3>
+              <p>Stack clean lines, survive rising speed, and push for a new best.</p>
+            </span>
+            <span class="game-meta">
+              <span>Solo</span>
+              <span>Levels</span>
+            </span>
+          </a>
+
+          <a class="game-card accent-cyan" href="../tron.html">
+            <span class="game-top">
+              <span class="game-icon-wrap">
+                <img class="game-icon" src="../assets/images/tron.svg" alt="" />
+              </span>
+              <span class="tag">Grid</span>
+            </span>
+            <span class="game-info">
+              <h3>Tron</h3>
+              <p>Open the grid collection for classic and 3D light-cycle battles.</p>
+            </span>
+            <span class="game-meta">
+              <span>Folder</span>
+              <span>5 Modes</span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <div class="footer-strip">
+        <span>GameCore mockup</span>
+        <span>Browser-local high scores</span>
+        <span>Static GitHub Pages ready</span>
+      </div>
+    </main>
+  </body>
+</html>
