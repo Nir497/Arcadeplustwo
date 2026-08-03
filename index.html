@@ -3,75 +3,340 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Arcade+</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap"
-      rel="stylesheet"
-    />
+    <title>GameCore</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="arcade-shell">
-      <div class="crt-glow" aria-hidden="true"></div>
-
+    <main class="shell">
       <section id="launcherView" class="launcher-view" data-launcher-view="home">
-        <header class="hero">
-          <p class="kicker">ARCADE+</p>
-          <h1>SELECT YOUR GAME</h1>
+        <header class="topbar" aria-label="GameCore header">
+          <div class="brand">
+            <div class="logo-placeholder" aria-label="Logo placeholder">GC</div>
+            <div class="brand-copy">
+              <p class="eyebrow">Modern arcade hub</p>
+              <h1>GameCore</h1>
+            </div>
+          </div>
+          <nav class="top-actions" aria-label="Primary actions">
+            <button class="action" id="highScoresButton" type="button">High Scores</button>
+            <a class="action primary" href="#library">Play Games</a>
+          </nav>
         </header>
 
-        <section class="game-grid" aria-label="Game launcher">
-          <a class="game-card card-green" href="snake/index.html">
-            <img src="assets/images/snake.svg" alt="" class="game-icon" onerror="this.hidden=true" />
-            <span class="game-title">Snake</span>
-            <span class="game-copy">Eat. Grow. Survive.</span>
-          </a>
-
-          <a class="game-card card-cyan" href="Pong/index.html">
-            <img src="assets/images/pong.svg" alt="" class="game-icon" onerror="this.hidden=true" />
-            <span class="game-title">Pong</span>
-            <span class="game-copy">2P or vs Bot</span>
-          </a>
-
-          <a class="game-card card-pink" href="Breaker/index.html">
-            <img src="assets/images/breaker.svg" alt="" class="game-icon" onerror="this.hidden=true" />
-            <span class="game-title">Block Breaker</span>
-            <span class="game-copy">Smash all the blocks.</span>
-          </a>
-
-          <a class="game-card card-yellow" href="Space_invaders/index.html">
-            <img src="assets/images/space-invaders.svg" alt="" class="game-icon" onerror="this.hidden=true" />
-            <span class="game-title">Space Invaders</span>
-            <span class="game-copy">Defend Earth.</span>
-          </a>
-
-          <div class="game-card game-card-disabled card-orange" aria-disabled="true">
-            <span class="development-badge">Still in development</span>
-            <img src="assets/images/pacman.svg" alt="" class="game-icon" onerror="this.hidden=true" />
-            <span class="game-title">Pacman</span>
-            <span class="game-copy">Chomp. Dodge. Score.</span>
+        <section class="intro" aria-label="GameCore overview">
+          <div class="hero-panel">
+            <div>
+              <h2>Retro games, modern launch deck.</h2>
+              <p>
+                A cleaner arcade interface for fast game selection, browser-local scores,
+                and a console-like first impression.
+              </p>
+            </div>
           </div>
 
-          <a class="game-card card-blue" href="Tetris/index.html">
-            <img src="assets/images/tetris.svg" alt="" class="game-icon" onerror="this.hidden=true" />
-            <span class="game-title">Tetris</span>
-            <span class="game-copy">Stack clean lines.</span>
-          </a>
-
-          <a class="game-card card-red" href="tron.html">
-            <img src="assets/images/tron.svg" alt="" class="game-icon" onerror="this.hidden=true" />
-            <span class="game-title">Tron</span>
-            <span class="game-copy">Open the grid folder.</span>
-          </a>
+          <aside class="status-panel" aria-label="Arcade status">
+            <div class="status-header">
+              <h2 class="status-title">Arcade Status</h2>
+              <span class="live-dot">Ready</span>
+            </div>
+            <div class="stat-grid">
+              <div class="stat">
+                <strong>7</strong>
+                <span>Games</span>
+              </div>
+              <div class="stat">
+                <strong>11</strong>
+                <span>Tabs</span>
+              </div>
+              <div class="stat">
+                <strong>1</strong>
+                <span>Local Board</span>
+              </div>
+            </div>
+            <ol class="score-preview" aria-label="High score preview">
+              <li>
+                <span>#1</span>
+                <span>Snake</span>
+                <span>12,450</span>
+              </li>
+              <li>
+                <span>#2</span>
+                <span>Tetris</span>
+                <span>9,820</span>
+              </li>
+              <li>
+                <span>#3</span>
+                <span>Breaker</span>
+                <span>7,330</span>
+              </li>
+            </ol>
+            <button class="action primary" id="statusHighScoresButton" type="button">High Scores</button>
+          </aside>
         </section>
 
-        <button class="high-scores-button" id="highScoresButton" type="button">
-          <span>High Scores</span>
-          <span class="button-development-tag">In development</span>
-        </button>
-        <p class="coin-copy">INSERT COIN TO CONTINUE</p>
+        <section id="library" aria-label="Game library">
+          <div class="section-heading">
+            <h2>Select Your Game</h2>
+            <p>Rotate the selector, then launch from the active game panel.</p>
+          </div>
+
+          <div class="game-launcher">
+            <div class="wheel-panel">
+              <div class="wheel-controls">
+                <div class="wheel-title">
+                  <strong>Game Library</strong>
+                  <span>Scroll, tap, or use arrows to rotate the full-screen selector.</span>
+                </div>
+                <div class="wheel-buttons">
+                  <button class="wheel-button" id="prevGame" type="button" aria-label="Previous game">&lsaquo;</button>
+                  <button class="wheel-button" id="nextGame" type="button" aria-label="Next game">&rsaquo;</button>
+                </div>
+              </div>
+
+              <div class="game-wheel" id="gameWheel" tabindex="0" aria-label="Game scroll wheel">
+                <article class="wheel-item accent-green" role="button" tabindex="0" data-game="snake">
+                  <div class="wheel-preview">
+                    <span class="game-icon-wrap">
+                      <img class="game-icon" src="assets/images/snake.svg" alt="" />
+                    </span>
+                    <strong>Snake</strong>
+                    <span class="preview-label">Classic</span>
+                    <span class="preview-note">Screenshot placeholder</span>
+                  </div>
+                  <div class="wheel-info">
+                    <span class="tag">Classic</span>
+                    <h3>Snake</h3>
+                    <p>Eat, grow, and survive the board without crossing your own trail.</p>
+                    <div class="wheel-meta" aria-label="Snake facts">
+                      <div class="wheel-stat">
+                        <strong>Solo</strong>
+                        <span>Players</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Quick Run</strong>
+                        <span>Mode</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Ready</strong>
+                        <span>Status</span>
+                      </div>
+                    </div>
+                    <div class="wheel-actions">
+                      <a class="action primary launch-link" href="snake/index.html">Launch Game</a>
+                      <button class="action score-link" type="button">High Scores</button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="wheel-item accent-cyan" role="button" tabindex="0" data-game="pong">
+                  <div class="wheel-preview">
+                    <span class="game-icon-wrap">
+                      <img class="game-icon" src="assets/images/pong.svg" alt="" />
+                    </span>
+                    <strong>Pong</strong>
+                    <span class="preview-label">Versus</span>
+                    <span class="preview-note">Screenshot placeholder</span>
+                  </div>
+                  <div class="wheel-info">
+                    <span class="tag">Versus</span>
+                    <h3>Pong</h3>
+                    <p>Sharp paddle duels for two players or one player against the bot.</p>
+                    <div class="wheel-meta" aria-label="Pong facts">
+                      <div class="wheel-stat">
+                        <strong>1-2P</strong>
+                        <span>Players</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Bot Mode</strong>
+                        <span>Mode</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Ready</strong>
+                        <span>Status</span>
+                      </div>
+                    </div>
+                    <div class="wheel-actions">
+                      <a class="action primary launch-link" href="Pong/index.html">Launch Game</a>
+                      <button class="action score-link" type="button">High Scores</button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="wheel-item accent-pink" role="button" tabindex="0" data-game="breaker">
+                  <div class="wheel-preview">
+                    <span class="game-icon-wrap">
+                      <img class="game-icon" src="assets/images/breaker.svg" alt="" />
+                    </span>
+                    <strong>Block Breaker</strong>
+                    <span class="preview-label">Action</span>
+                    <span class="preview-note">Screenshot placeholder</span>
+                  </div>
+                  <div class="wheel-info">
+                    <span class="tag">Action</span>
+                    <h3>Block Breaker</h3>
+                    <p>Clear brick patterns, chase powerups, and keep the ball alive.</p>
+                    <div class="wheel-meta" aria-label="Block Breaker facts">
+                      <div class="wheel-stat">
+                        <strong>Solo</strong>
+                        <span>Players</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Score Chase</strong>
+                        <span>Mode</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Ready</strong>
+                        <span>Status</span>
+                      </div>
+                    </div>
+                    <div class="wheel-actions">
+                      <a class="action primary launch-link" href="Breaker/index.html">Launch Game</a>
+                      <button class="action score-link" type="button">High Scores</button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="wheel-item accent-amber" role="button" tabindex="0" data-game="spaceInvaders">
+                  <div class="wheel-preview">
+                    <span class="game-icon-wrap">
+                      <img class="game-icon" src="assets/images/space-invaders.svg" alt="" />
+                    </span>
+                    <strong>Space Invaders</strong>
+                    <span class="preview-label">Shooter</span>
+                    <span class="preview-note">Screenshot placeholder</span>
+                  </div>
+                  <div class="wheel-info">
+                    <span class="tag">Shooter</span>
+                    <h3>Space Invaders</h3>
+                    <p>Defend the line, time your shots, and hold back each wave.</p>
+                    <div class="wheel-meta" aria-label="Space Invaders facts">
+                      <div class="wheel-stat">
+                        <strong>Solo</strong>
+                        <span>Players</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Waves</strong>
+                        <span>Mode</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Ready</strong>
+                        <span>Status</span>
+                      </div>
+                    </div>
+                    <div class="wheel-actions">
+                      <a class="action primary launch-link" href="Space_invaders/index.html">Launch Game</a>
+                      <button class="action score-link" type="button">High Scores</button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="wheel-item accent-red" role="button" tabindex="0" data-game="pacman">
+                  <div class="wheel-preview">
+                    <span class="game-icon-wrap">
+                      <img class="game-icon" src="assets/images/pacman.svg" alt="" />
+                    </span>
+                    <strong>Pacman</strong>
+                    <span class="preview-label">In Dev</span>
+                    <span class="preview-note">Screenshot placeholder</span>
+                  </div>
+                  <div class="wheel-info">
+                    <span class="tag">In Development</span>
+                    <h3>Pacman</h3>
+                    <p>Chomp through the maze while staying ahead of the ghosts.</p>
+                    <div class="wheel-meta" aria-label="Pacman facts">
+                      <div class="wheel-stat">
+                        <strong>Solo</strong>
+                        <span>Players</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Maze</strong>
+                        <span>Mode</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Locked</strong>
+                        <span>Status</span>
+                      </div>
+                    </div>
+                    <div class="wheel-actions">
+                      <a class="action primary launch-link" aria-disabled="true">Coming Soon</a>
+                      <button class="action score-link" type="button">High Scores</button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="wheel-item accent-violet" role="button" tabindex="0" data-game="tetris">
+                  <div class="wheel-preview">
+                    <span class="game-icon-wrap">
+                      <img class="game-icon" src="assets/images/tetris.svg" alt="" />
+                    </span>
+                    <strong>Tetris</strong>
+                    <span class="preview-label">Puzzle</span>
+                    <span class="preview-note">Screenshot placeholder</span>
+                  </div>
+                  <div class="wheel-info">
+                    <span class="tag">Puzzle</span>
+                    <h3>Tetris</h3>
+                    <p>Stack clean lines, survive rising speed, and push for a new best.</p>
+                    <div class="wheel-meta" aria-label="Tetris facts">
+                      <div class="wheel-stat">
+                        <strong>Solo</strong>
+                        <span>Players</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Levels</strong>
+                        <span>Mode</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Ready</strong>
+                        <span>Status</span>
+                      </div>
+                    </div>
+                    <div class="wheel-actions">
+                      <a class="action primary launch-link" href="Tetris/index.html">Launch Game</a>
+                      <button class="action score-link" type="button">High Scores</button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="wheel-item accent-cyan" role="button" tabindex="0" data-game="tron">
+                  <div class="wheel-preview">
+                    <span class="game-icon-wrap">
+                      <img class="game-icon" src="assets/images/tron.svg" alt="" />
+                    </span>
+                    <strong>Tron</strong>
+                    <span class="preview-label">Grid</span>
+                    <span class="preview-note">Screenshot placeholder</span>
+                  </div>
+                  <div class="wheel-info">
+                    <span class="tag">Grid</span>
+                    <h3>Tron</h3>
+                    <p>Open the grid collection for classic and 3D light-cycle battles.</p>
+                    <div class="wheel-meta" aria-label="Tron facts">
+                      <div class="wheel-stat">
+                        <strong>1-6P</strong>
+                        <span>Players</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>5 Modes</strong>
+                        <span>Mode</span>
+                      </div>
+                      <div class="wheel-stat">
+                        <strong>Ready</strong>
+                        <span>Status</span>
+                      </div>
+                    </div>
+                    <div class="wheel-actions">
+                      <a class="action primary launch-link" href="tron.html">Launch Game</a>
+                      <button class="action score-link" type="button">High Scores</button>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              <div class="wheel-progress" id="wheelProgress" aria-label="Select a game"></div>
+            </div>
+          </div>
+        </section>
       </section>
 
       <section
@@ -85,13 +350,13 @@
         <div class="scores-backdrop" id="scoresBackdrop"></div>
         <div class="scores-view">
           <header class="scores-header">
-            <h1 id="scoresTitle">HIGH SCORES</h1>
-            <p class="scores-development-note">Still in development</p>
+            <h1 id="scoresTitle">High Scores</h1>
+            <p class="scores-development-note">Stored in this browser</p>
           </header>
           <nav class="score-tabs" id="scoreTabs" aria-label="High score games"></nav>
           <ol class="score-list" id="scoreList"></ol>
           <p class="score-status" id="scoreStatus" aria-live="polite"></p>
-          <button class="back-button" id="backButton" type="button">← Back</button>
+          <button class="back-button" id="backButton" type="button">Back</button>
         </div>
       </section>
     </main>
